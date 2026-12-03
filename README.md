@@ -11,6 +11,7 @@ structured verdicts (`Meets`, `Partial`, `Gap`), and benchmark evaluation.
 | `scripts/setup.sh` | Create/reuse the virtual environment, install Python dependencies, and install missing Ollama/system prerequisites |
 | `scripts/build_index.py`, `scripts/evaluate_rag.py` | Canonical index building and benchmark evaluation |
 | `notebooks/01_preprocessing.ipynb`, `02_vector_indexing.ipynb`, `03_retrieval.ipynb` | Canonical exploration notebooks |
+| `notebooks/04_evaluation_benchmark.ipynb`, `05_agent_evaluation_benchmark.ipynb` | RAG and agent benchmark walkthroughs |
 | `colab/` | Preserved October baseline: modules, local scripts, and Colab notebook |
 | `data/` | Shared source documents, clause corpus, and ground-truth benchmark |
 | `results/october/` | Published October artifacts; preserved unchanged |
@@ -32,8 +33,9 @@ installs `zstd` and Ollama when missing. System installation steps require the
 appropriate permissions. Activating the environment applies to your current shell;
 the script cannot activate it in the parent shell.
 
-Review `.env` before proceeding. The example uses `http://localhost:11434`,
-`qwen3:4b`, `nomic-embed-text`, collection `nasa_requirements`, and database
+Review `.env` before proceeding. For an existing setup, set
+`GENERATION_MODEL=qwen3.5:4b` in `.env` and restart notebook kernels. The example uses `http://localhost:11434`,
+`qwen3.5:4b`, `nomic-embed-text`, collection `nasa_requirements`, and database
 directory `chroma_db` relative to the repository root. Existing shell environment
 variables take precedence over `.env`. Start `ollama serve` in another terminal
 if it is not already running, then install the
@@ -42,7 +44,7 @@ if your configuration differs:
 
 ```bash
 ollama pull nomic-embed-text
-ollama pull qwen3:4b
+ollama pull qwen3.5:4b
 ```
 
 For a first build, when the configured collection is absent or empty:
@@ -114,16 +116,45 @@ Existing artifact files are never overwritten: choose a new run name for each re
 including a resumed cached evaluation. Destinations under `results/october/` and
 `data/` are protected, and report files cannot collide with the cache path.
 
-## November agent tools (Issue #25)
+## Compliance agent
 
-Tool definitions wrap existing retrieval and judging functions with
-`retrieve_clause`, `check_requirement`, and `log_gap`. See the
-[tool contracts, agent instructions, and manual example](docs/agent.md).
-This step supplies tools and instructions; the agent runtime is future work.
+`src/agent.py` uses LangChain `create_agent` with `retrieve_clause`,
+`check_requirement`, and `log_gap`. Qwen3.5 4B handles both tool selection and
+assessments. Thinking is off by default; agent turns have a 2,048-token output
+budget and structured audits have 600 tokens.
 
-## Verified benchmark and limitations
+The model returns a clause ID, rationale, missing elements, and verdict. Python
+requires the ID to identify one retrieved clause and fills `evidence` with that
+clause's complete original requirement text. Canonical RAG uses the same audit
+path. The original requirement and stored clauses remain under Python control;
+final model prose cannot replace the validated result.
 
-The November 7, 2026 evaluation used `qwen3:4b`, `nomic-embed-text`, top-k 5,
+Each requirement has a fresh session. Tools execute sequentially because they
+share that session's working data. Strict arguments, verdict/citation validation,
+call limits, and required gap logging reject invalid or incomplete runs. See the
+[tool contracts and execution walkthrough](docs/agent.md).
+
+```bash
+python -m scripts.evaluate_rag --agent --limit 5
+python -m scripts.evaluate_rag --agent --out results/runs/agent-run
+```
+
+[Notebook 05](notebooks/05_agent_evaluation_benchmark.ipynb) runs the same agent
+with configurable limits and optional LangChain debug output. It starts with five
+requirements; set `limit=None` for the full benchmark. Model inputs include only
+requirement IDs/text, not benchmark labels or expected answers. Failed audits count
+as `INVALID`; reports preserve errors and finding IDs. Agent mode does not support
+caching/resumability. Without `--agent`, canonical RAG retains its batch/cache API.
+
+The source-evidence experiment selected for integration completed **50/50 audits
+with zero tool errors**, matching **37/50 verdicts (74%)**. Five requirements were
+incorrectly labeled Meets. These are development-benchmark results, not proof of
+reliable compliance judgments; see [the measured results and limitations](docs/agent.md#measured-source-evidence-experiment).
+
+## Recorded canonical RAG benchmark
+
+These figures describe the earlier model-written-evidence RAG configuration,
+not a rerun of the current defaults. The November 7, 2026 evaluation used `qwen3:4b`, `nomic-embed-text`, top-k 5,
 the corrected 130-clause NASA corpus, and all 50 benchmark requirements without
 cached predictions. The directional prompt and rationale-first verdict schema
 achieved the following results, compared with 36% accuracy for the prior baseline:
@@ -194,6 +225,9 @@ the existing persistent `--cache` option can be used alongside it.
 ```bash
 python -m pytest -q
 ```
+
+See [agent verification](docs/agent.md#verify-offline) for dependency setup,
+tool validation, source-evidence checks, and the limits of offline tests.
 
 Project context: [challenge overview](Challenge-Project-Overview.md),
 [getting started](Getting-Started-for-Fellows.md), and [data documentation](data/README.md).

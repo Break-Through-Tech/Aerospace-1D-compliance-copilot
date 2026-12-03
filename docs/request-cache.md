@@ -167,7 +167,7 @@ These cache tests use simulated providers and clocks, with no live-model calls.
 
 ## Enable it in a pipeline
 
-Canonical Chroma/Ollama evaluation:
+Canonical Chroma/Ollama evaluation (RAG mode):
 
 ```bash
 python -m scripts.evaluate_rag --limit 5 --request-cache
@@ -182,7 +182,8 @@ python colab/scripts/compliance_rag_baseline.py \
   --embedder ollama --judge ollama --request-cache
 ```
 
-Both flags create a bounded cache for that invocation and print its summary.
+In either CLI, the flag creates a bounded cache for that invocation and prints
+its summary. Agent mode requires running without either cache flag.
 Combine with `--cache` to retain the existing JSONL resume behavior. Persistent
 cache hits are checked first. Request caching reuses validated model judgements
 for identical text and retrieved context; retrieval still runs. Unique inputs
