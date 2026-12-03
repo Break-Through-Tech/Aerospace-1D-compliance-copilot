@@ -236,6 +236,7 @@ def test_agent_mode_reuses_services_isolates_runs_and_reports_failures(
 
 @pytest.mark.parametrize("args, message", [
     (["--agent", "--cache", "cache.jsonl"], "agent caching is not supported"),
+    (["--agent", "--request-cache"], "cannot be combined with --request-cache"),
     (["--agent", "--k", "11"], "--agent requires --k between 1 and 10"),
     (["--agent", "--k", "0"], "--k must be positive"),
     (["--agent", "--limit", "0"], "--limit must be positive"),

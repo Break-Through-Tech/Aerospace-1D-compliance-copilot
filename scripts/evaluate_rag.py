@@ -6,6 +6,7 @@ from httpx import RequestError
 from ollama import ResponseError
 
 from src.agent import MAX_RETRIEVAL_K, run_agent
+from src.api_layer import RequestCache
 from src.cache import validate_cache_path
 from src.config import BENCHMARK_PATH, GENERATION_MODEL
 from src.evaluation import evaluate, load_benchmark
@@ -21,6 +22,7 @@ def main(argv=None):
     parser.add_argument("--agent", action="store_true", help="Run the tool-calling agent (k: 1–10; no cache)")
     parser.add_argument("--cache", help="JSONL cache path for resuming completed audits")
     parser.add_argument("--out", help="Directory for evaluation artifacts (existing files are never overwritten)")
+    parser.add_argument("--request-cache", action="store_true", help="Reuse identical validated RAG requests within this run")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
@@ -30,6 +32,8 @@ def main(argv=None):
         parser.error(f"--agent requires --k between 1 and {MAX_RETRIEVAL_K}")
     if args.agent and args.cache is not None:
         parser.error("--agent cannot be combined with --cache; agent caching is not supported")
+    if args.agent and args.request_cache:
+        parser.error("--agent cannot be combined with --request-cache; agent caching is not supported")
     try:
         if args.cache is not None:
             validate_cache_path(args.cache)
@@ -58,7 +62,11 @@ def main(argv=None):
                 status = record.verdict.verdict if record.verdict else "FAILED"
                 print(f"[{index}/{len(requirements)}] {requirement_id}: {status}", flush=True)
         else:
-            records = run_audits(requirements, vector_store, client, k=args.k, cache_path=args.cache)
+            request_cache = RequestCache() if args.request_cache else None
+            options = {"request_cache": request_cache} if request_cache is not None else {}
+            records = run_audits(requirements, vector_store, client, k=args.k, cache_path=args.cache, **options)
+            if request_cache is not None:
+                print("Request cache:", request_cache.summary())
     except (ConnectionError, RequestError, ResponseError) as exc:
         raise SystemExit(f"Evaluation stopped: Ollama service failure: {exc}") from exc
 

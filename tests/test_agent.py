@@ -499,7 +499,8 @@ def test_invalid_model_responses_fail_explicitly(setup, response):
 
 def test_reused_tool_call_id_fails_without_duplicate_work(setup):
     store, client = setup
-    script(client, [reply(call("retrieve_clause", {"query": "x"}))] * 2)
+    # Separate model turns have distinct message IDs but reuse the tool-call ID.
+    script(client, [reply(call("retrieve_clause", {"query": "x"})) for _ in range(2)])
     result = agent.run_agent("r1", "Original", store, client=client)
     assert "unique" in result.error
     store.similarity_search.assert_called_once()
