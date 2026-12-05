@@ -16,19 +16,28 @@ from src.prompts import SYSTEM_PROMPT, RETRY_FEEDBACK, build_user_prompt
 from src.schemas import AuditDecision, AuditRecord, AuditVerdict, Clause
 from src.cache import append_record, cache_key, client_settings, index_fingerprint, load_cache, successful
 
+AUDIT_MAX_TOKENS = 600
+GENERATION_TEMPERATURE = 0
+
 
 class CitationValidationError(ValueError):
     """The selected clause ID does not identify one retrieved source record."""
 
 
-def create_audit_client(model: str = GENERATION_MODEL) -> ChatOllama:
+def create_audit_client(
+    model: str | None = GENERATION_MODEL,
+    *,
+    host: str = OLLAMA_HOST,
+    reasoning: bool = False,
+    num_predict: int = AUDIT_MAX_TOKENS,
+) -> ChatOllama:
     """Create an Ollama client with the shared compliance audit settings."""
     return ChatOllama(
         model=model,
-        base_url=OLLAMA_HOST,
-        temperature=0,
-        num_predict=600,
-        reasoning=False,
+        base_url=host,
+        temperature=GENERATION_TEMPERATURE,
+        num_predict=num_predict,
+        reasoning=reasoning,
     )
 
 
@@ -53,7 +62,7 @@ def audit_requirement(
     requirement_text: str,
     clauses: list[Clause],
     *,
-    model: str = GENERATION_MODEL,
+    model: str | None = GENERATION_MODEL,
     client: ChatOllama | None = None,
 ) -> AuditVerdict:
     """Audit already retrieved clauses; return one grounded verdict.

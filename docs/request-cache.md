@@ -170,7 +170,7 @@ These cache tests use simulated providers and clocks, with no live-model calls.
 Canonical Chroma/Ollama evaluation (RAG mode):
 
 ```bash
-python -m scripts.evaluate_rag --limit 5 --request-cache
+python -m scripts.benchmark --limit 5 --request-cache
 ```
 
 October pipeline:

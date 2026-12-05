@@ -9,7 +9,7 @@ structured verdicts (`Meets`, `Partial`, `Gap`), and benchmark evaluation.
 | --- | --- |
 | `src/` | Canonical RAG: preprocessing, persistent Chroma retrieval, Ollama audits, schemas, and evaluation |
 | `scripts/setup.sh` | Create/reuse the virtual environment, install Python dependencies, and install missing Ollama/system prerequisites |
-| `scripts/build_index.py`, `scripts/evaluate_rag.py` | Canonical index building and benchmark evaluation |
+| `scripts/build_index.py`, `scripts/benchmark.py` | Canonical index building and benchmark evaluation |
 | `notebooks/01_preprocessing.ipynb`, `02_vector_indexing.ipynb`, `03_retrieval.ipynb` | Canonical exploration notebooks |
 | `notebooks/04_evaluation_benchmark.ipynb`, `05_agent_evaluation_benchmark.ipynb` | RAG and agent benchmark walkthroughs |
 | `colab/` | Preserved October baseline: modules, local scripts, and Colab notebook |
@@ -33,8 +33,7 @@ installs `zstd` and Ollama when missing. System installation steps require the
 appropriate permissions. Activating the environment applies to your current shell;
 the script cannot activate it in the parent shell.
 
-Review `.env` before proceeding. For an existing setup, set
-`GENERATION_MODEL=qwen3.5:4b` in `.env` and restart notebook kernels. The example uses `http://localhost:11434`,
+Review `.env` before proceeding. The example uses `http://localhost:11434`,
 `qwen3.5:4b`, `nomic-embed-text`, collection `nasa_requirements`, and database
 directory `chroma_db` relative to the repository root. Existing shell environment
 variables take precedence over `.env`. Start `ollama serve` in another terminal
@@ -60,11 +59,27 @@ source or embedding-model change establishes that replacement is needed; see the
 Without `--rebuild`, a populated collection is rejected. Rebuilding is destructive
 and non-atomic; stop readers until verification succeeds.
 
-Once the collection is verified, run a small evaluation:
+Once the collection is verified, run the baseline benchmark:
 
 ```bash
-python -m scripts.evaluate_rag --limit 5
+python -m scripts.benchmark
+python -m scripts.benchmark --limit 5
 ```
+
+The benchmark defaults to `--pipeline baseline` and uses `GENERATION_MODEL`
+from the shell or `.env`. Pass `--model` to try a different installed model for
+one run:
+
+```bash
+python -m scripts.benchmark --model qwen3:4b --out results/runs/baseline-qwen3
+python -m scripts.benchmark --model qwen3.5:4b --out results/runs/baseline-qwen35
+```
+
+Thinking is off by default. Use `--thinking` to enable it on supported models
+or `--no-thinking` to disable it. Baseline generation defaults to 600 tokens.
+`--max-tokens` sets Ollama's `num_predict` limit for each generation call,
+including any thinking. Temperature stays at 0. The benchmark checks the model's
+reported capabilities in Ollama at startup, including when resuming from cache.
 
 See the [NASA corpus repair](docs/nasa-corpus-repair.md) for source provenance,
 recovery, and audit limits, and [WSL/Ollama troubleshooting](docs/nasa-corpus-repair.md#wslollama-memory-troubleshooting)
@@ -78,7 +93,7 @@ index. Omit `--limit` for the full benchmark. The canonical implementation is
 independent of the October package. To save completed audits and resume a later run:
 
 ```bash
-python -m scripts.evaluate_rag --cache results/audit_cache.jsonl
+python -m scripts.benchmark --cache results/audit_cache.jsonl
 ```
 
 The optional JSONL cache reuses only successful, grounded audits with compatible
@@ -97,14 +112,16 @@ final write, so do not point it at an unrelated file. Cache destinations under
 To save an evaluation report, add `--out` with a run directory:
 
 ```bash
-python -m scripts.evaluate_rag --out results/runs/first-run
-python -m scripts.evaluate_rag --cache results/audit_cache.jsonl --out results/runs/cached-run
+python -m scripts.benchmark --out results/runs/first-run
+python -m scripts.benchmark --cache results/audit_cache.jsonl --out results/runs/cached-run
 ```
 
 Each directory contains complete canonical records (`audit_records.json`), benchmark
 rows with predictions and audit details (`predictions.csv`), the unchanged evaluator
 metrics (`metrics.json`), a human-row/model-column matrix including `INVALID`
-(`confusion_matrix.csv`), and a readable `report.md`. Failed audits remain in the
+(`confusion_matrix.csv`), a readable `report.md`, and the effective benchmark
+settings (`config.json`). The configuration records the model, pipeline,
+generation settings, retrieval settings, and dataset. Failed audits remain in the
 records and CSV with their errors and an `INVALID` prediction. List fields in the
 CSV use JSON, alongside the evaluator's existing comma-separated `retrieved` column.
 
@@ -119,9 +136,10 @@ including a resumed cached evaluation. Destinations under `results/october/` and
 ## Compliance agent
 
 `src/agent.py` uses LangChain `create_agent` with `retrieve_clause`,
-`check_requirement`, and `log_gap`. Qwen3.5 4B handles both tool selection and
-assessments. Thinking is off by default; agent turns have a 2,048-token output
-budget and structured audits have 600 tokens.
+`check_requirement`, and `log_gap`. The selected model handles both orchestration
+and internal assessments. By default, orchestration uses a 2,048-token generation
+limit and internal assessments use 600 tokens. Thinking is off in both roles by
+default and remains off during internal assessments.
 
 The model returns a clause ID, rationale, missing elements, and verdict. Python
 requires the ID to identify one retrieved clause and fills `evidence` with that
@@ -135,16 +153,17 @@ call limits, and required gap logging reject invalid or incomplete runs. See the
 [tool contracts and execution walkthrough](docs/agent.md).
 
 ```bash
-python -m scripts.evaluate_rag --agent --limit 5
-python -m scripts.evaluate_rag --agent --out results/runs/agent-run
+python -m scripts.benchmark --pipeline agent --limit 5
+python -m scripts.benchmark --pipeline agent --model qwen3.5:4b \
+    --thinking --max-tokens 4096 --audit-max-tokens 1024 --out results/runs/agent-run
 ```
 
 [Notebook 05](notebooks/05_agent_evaluation_benchmark.ipynb) runs the same agent
 with configurable limits and optional LangChain debug output. It starts with five
 requirements; set `limit=None` for the full benchmark. Model inputs include only
 requirement IDs/text, not benchmark labels or expected answers. Failed audits count
-as `INVALID`; reports preserve errors and finding IDs. Agent mode does not support
-caching/resumability. Without `--agent`, canonical RAG retains its batch/cache API.
+as `INVALID`; reports preserve errors and finding IDs. The agent accepts `--k`
+values from 1 through 10. Baseline runs support `--cache` and `--request-cache`.
 
 The source-evidence experiment selected for integration completed **50/50 audits
 with zero tool errors**, matching **37/50 verdicts (74%)**. Five requirements were

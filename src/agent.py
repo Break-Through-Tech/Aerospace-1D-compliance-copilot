@@ -21,6 +21,7 @@ from src.schemas import AgentResult, CheckArguments, RetrieveArguments, ToolArgu
 
 
 MAX_RETRIEVAL_K = 10
+AGENT_MAX_TOKENS = 2048
 
 
 @after_model
@@ -156,7 +157,7 @@ def run_agent(
     max_steps: int = 8,
     verbose: bool = False,
     reasoning: bool | None = None,
-    agent_num_predict: int | None = 2048,
+    agent_num_predict: int | None = AGENT_MAX_TOKENS,
 ) -> AgentResult:
     """Return a stored, validated assessment or an explicit failed record.
 

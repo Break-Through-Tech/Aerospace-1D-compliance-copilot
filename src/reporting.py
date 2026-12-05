@@ -14,7 +14,7 @@ from src.schemas import AuditRecord
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_NAMES = (
     "audit_records.json", "predictions.csv", "metrics.json",
-    "confusion_matrix.csv", "report.md",
+    "confusion_matrix.csv", "report.md", "config.json",
 )
 
 
@@ -72,6 +72,7 @@ def _report(metrics: dict, matrix: pd.DataFrame, model: str, failed: int, mode: 
     return "\n\n".join([
         f"# {'Agent' if mode == 'agent' else 'Canonical RAG'} evaluation",
         f"Evaluated requirements: {metrics['n']} | Model: {model} | Retrieval top-K: {k}",
+        f"Pipeline: {'agent' if mode == 'agent' else 'baseline'}",
         f"Failed audits: {failed}. Failed audits are INVALID predictions in the confusion matrix.",
         "## Metrics",
         _markdown_table(["Metric", "Value"], rows),
@@ -100,7 +101,8 @@ def save_results(
     matrix: pd.DataFrame,
     *,
     model: str,
-    mode: Literal["rag", "agent"] = "rag",
+    mode: Literal["rag", "baseline", "agent"] = "rag",
+    config: dict | None = None,
 ) -> Path:
     """Save the outputs of evaluate() and complete records in benchmark order.
 
@@ -119,6 +121,7 @@ def save_results(
     predictions["retrieved_clause_ids"] = [json.dumps(r.retrieved_clause_ids) for r in ordered]
     audit_json = json.dumps([r.model_dump(mode="json") for r in ordered], indent=2, ensure_ascii=False)
     metrics_json = json.dumps(metrics, indent=2, ensure_ascii=False)
+    config_json = json.dumps(config, indent=2, ensure_ascii=False) if config is not None else None
     report = _report(metrics, matrix, model, sum(r.verdict is None for r in ordered), mode)
     path.mkdir(parents=True, exist_ok=True)
     # Exclusive creation provides a second collision check at write time.
@@ -130,4 +133,7 @@ def save_results(
     matrix.to_csv(path / "confusion_matrix.csv", mode="x", encoding="utf-8")
     with (path / "report.md").open("x", encoding="utf-8") as handle:
         handle.write(report)
+    if config_json is not None:
+        with (path / "config.json").open("x", encoding="utf-8") as handle:
+            handle.write(config_json + "\n")
     return path

@@ -112,10 +112,14 @@ returned messages, tool calls/results, and token/stop metadata. This prints stat
 updates after calls complete; it is not token streaming.
 
 ```bash
-python -m scripts.evaluate_rag --agent --limit 5
-python -m scripts.evaluate_rag --agent --out results/runs/agent-run
-python -m scripts.evaluate_rag --agent --limit 5 --k 3 --out results/runs/agent-top3
+python -m scripts.benchmark --pipeline agent --limit 5
+python -m scripts.benchmark --pipeline agent --out results/runs/agent-run
+python -m scripts.benchmark --pipeline agent --limit 5 --k 3 --out results/runs/agent-top3
 ```
+
+Use `--model` to select the model for both roles. The orchestration calls use
+`--thinking` or `--no-thinking` and `--max-tokens` (default 2,048). Internal
+assessments use `--audit-max-tokens` (default 600) with thinking disabled.
 
 [Notebook 05](../notebooks/05_agent_evaluation_benchmark.ipynb) uses this same
 runtime, starts with five requirements, and keeps its execution results in memory.
@@ -127,10 +131,8 @@ for every requirement. Labels, expected clauses, and reference rationales stay
 in scoring data and are not passed to the agent. Failures count as `INVALID`.
 Retrieval metrics use the retrieval chosen for assessment, not a union of searches.
 The reporter preserves errors, citations, and finding IDs in the existing output
-formats. Agent caching/resumability is not implemented; `--agent --cache ...` is
-rejected before services initialize. Canonical RAG still supports its existing
-cache, with schema/prompt/implementation fingerprints preventing reuse of
-incompatible older audit results.
+formats and writes the effective settings to `config.json`. The CLI rejects
+`--cache` and `--request-cache` for the agent before services initialize.
 
 ## Measured source-evidence experiment
 

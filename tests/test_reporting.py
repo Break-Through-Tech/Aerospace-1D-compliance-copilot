@@ -32,8 +32,10 @@ def evaluated(verdict_data):
 def test_all_artifacts_preserve_evaluation_and_failed_audits(tmp_path, evaluated):
     records, rows, metrics, matrix = evaluated
     original = rows.copy(deep=True)
-    out = reporting.save_results(tmp_path / "nested" / "run", *evaluated, model="test-model")
+    config = {"model": "test-model", "pipeline": "baseline"}
+    out = reporting.save_results(tmp_path / "nested" / "run", *evaluated, model="test-model", config=config)
     assert {p.name for p in out.iterdir()} == set(reporting.ARTIFACT_NAMES)
+    assert json.loads((out / "config.json").read_text()) == config
     restored = [AuditRecord.model_validate(value) for value in json.loads((out / "audit_records.json").read_text())]
     assert restored == list(reversed(records))
     predictions = pd.read_csv(out / "predictions.csv", dtype={"requirement_id": str}, keep_default_na=False)

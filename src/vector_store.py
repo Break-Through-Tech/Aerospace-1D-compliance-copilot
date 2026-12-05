@@ -4,8 +4,8 @@ from langchain_ollama import OllamaEmbeddings
 from src.config import EMBEDDING_MODEL, OLLAMA_HOST, VECTOR_STORE_PATH, COLLECTION_NAME
 
 
-def get_embeddings():
-    return OllamaEmbeddings(model=EMBEDDING_MODEL, base_url=OLLAMA_HOST)
+def get_embeddings(*, model=EMBEDDING_MODEL, host=OLLAMA_HOST):
+    return OllamaEmbeddings(model=model, base_url=host)
 
 
 def build_vector_store(documents, *, rebuild=False):
@@ -36,14 +36,16 @@ def build_vector_store(documents, *, rebuild=False):
     return store
 
 
-def load_vector_store():
-    if not VECTOR_STORE_PATH.exists():
-        raise FileNotFoundError(f"Vector store not found at {VECTOR_STORE_PATH}. Run the indexing pipeline first.")
+def load_vector_store(*, path=None, collection_name=None, embeddings=None):
+    path = VECTOR_STORE_PATH if path is None else path
+    collection_name = COLLECTION_NAME if collection_name is None else collection_name
+    if not path.exists():
+        raise FileNotFoundError(f"Vector store not found at {path}. Run the indexing pipeline first.")
 
     vector_store = Chroma(
-        collection_name=COLLECTION_NAME, 
-        embedding_function=get_embeddings(),
-        persist_directory=str(VECTOR_STORE_PATH),
+        collection_name=collection_name,
+        embedding_function=get_embeddings() if embeddings is None else embeddings,
+        persist_directory=str(path),
         create_collection_if_not_exists=False
     )
 
