@@ -1,0 +1,1078 @@
+[
+  {
+    "requirement_id": "1",
+    "requirement_text": "The system shall document all functional and COTS-derived requirements in the Software Requirements Specification (SRS), approved by the project's Configuration Control Board prior to baseline release.",
+    "retrieved_clause_ids": [
+      "4.1.2",
+      "4.1.3",
+      "2.2.8",
+      "4.1.4",
+      "2.1.5.12"
+    ],
+    "verdict": {
+      "clause_id": "4.1.2",
+      "rationale": "The PROJECT commitment addresses the core obligation of establishing, capturing, and maintaining software requirements within a technical specification (the SRS) and includes an approval step (Configuration Control Board). However, it fails to address several critical elements required by NASA NPR 7150.2D Clause 4.1.2: (1) It does not explicitly mention the requirement to capture requirements for COTS, GOTS, MOTS, or OSS components, which is a specific scope defined in the standard; (2) It omits the mandatory validation process ensuring requirements are well-formed, complete, consistent, and individually verifiable/traceable; (3) It lacks any reference to transforming stakeholder expectations into unique, quantitative, and measurable technical requirements. While the PROJECT covers the general act of documenting and approving functional requirements, it is vague regarding the specific types of components and the rigorous validation criteria mandated by the standard.",
+      "missing_elements": [
+        "Capture requirements for COTS, GOTS, MOTS, or OSS/reused software components",
+        "Validate requirements to ensure they are well-formed (clear and unambiguous)",
+        "Validate requirements to ensure they are complete (agrees with customer/stakeholder needs)",
+        "Validate requirements to ensure they are consistent (conflict free)",
+        "Ensure requirements are individually verifiable and traceable to a higher level requirement",
+        "Transform baselined stakeholder expectations into unique, quantitative, and measurable technical software requirements"
+      ],
+      "verdict": "Partial",
+      "evidence": "The project manager shall establish, capture, record, approve, and maintain software requirements, including requirements for COTS, GOTS, MOTS, OSS, or reused software components, as part of the technical specification.\n\nNote: The software technical requirements definition process is used to transform the baselined stakeholder expectations into unique, quantitative, and measurable technical software requirements that can be used for defining a design solution for the software end products and related enabling products. This process also includes validation of the requirements to ensure that the requirements are well-formed (clear and unambiguous), complete (agrees with customer and stakeholder needs and expectations), consistent (conflict free), and individually verifiable and traceable to a higher level requirement. Recommended content for a software specification can be found in NASA-HDBK-2203."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "2",
+    "requirement_text": "The software requirements shall be derived from the top-level mission systems engineering requirements document.",
+    "retrieved_clause_ids": [
+      "4.1.2",
+      "4.1.3",
+      "2.1.8.2",
+      "3.1.13",
+      "4.1.4"
+    ],
+    "verdict": {
+      "clause_id": "4.1.3",
+      "rationale": "The project's commitment states that software requirements shall be derived from top-level mission systems engineering requirements. This directly addresses the NASA clause 4.1.3, which mandates that the project manager perform software requirements analysis based on flowed-down and derived requirements from the top-level systems engineering requirements (among other sources). The project covers the core obligation of deriving requirements from the specified top-level document. However, the project text is a single declarative sentence lacking the procedural elements present in the NASA clause, such as the explicit requirement to base the analysis on additional inputs like safety and reliability analyses or hardware specifications/design, and the mandate to ensure the resulting requirements are well-formed, complete, consistent, and verifiable. While the derivation source is correct, the project does not explicitly commit to the full scope of the analysis process described in the standard.",
+      "missing_elements": [
+        "Analysis based on safety and reliability analyses",
+        "Analysis based on hardware specifications and design",
+        "Process for transforming baselined expectations into unique, quantitative, and measurable requirements",
+        "Validation to ensure requirements are well-formed (clear and unambiguous)",
+        "Validation to ensure requirements are complete (agrees with customer/stakeholder needs)",
+        "Validation to ensure requirements are consistent (conflict free)",
+        "Validation to ensure requirements are individually verifiable and traceable"
+      ],
+      "verdict": "Partial",
+      "evidence": "The project manager shall perform software requirements analysis based on flowed-down and derived requirements from the top-level systems engineering requirements, safety and reliability analyses, and the hardware specifications and design."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "3",
+    "requirement_text": "Requirement changes shall be recorded in a spreadsheet maintained by the lead engineer, with no formal review or approval workflow.",
+    "retrieved_clause_ids": [
+      "4.1.5",
+      "2.2.7",
+      "4.1.2",
+      "3.5.2",
+      "2.1.8.2"
+    ],
+    "verdict": {
+      "clause_id": "4.1.5",
+      "rationale": "The project's commitment explicitly states that 'Requirement changes shall be recorded,' which satisfies the NASA clause's requirement to track and manage changes. However, the project specifies that this is done by a 'lead engineer' without any 'formal review or approval workflow.' The NASA clause (4.1.5) mandates that the project manager shall 'track and manage' these changes. While recording is part of tracking, the absence of a formal review or approval mechanism in the project's plan creates a significant gap regarding the management aspect of the obligation. Effective management implies oversight and validation, which the project explicitly excludes ('no formal review'). Therefore, the project does not fully meet the NASA requirement.",
+      "missing_elements": [
+        "Formal review process for changes",
+        "Approval workflow for changes"
+      ],
+      "verdict": "Partial",
+      "evidence": "The project manager shall track and manage changes to the software requirements."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "4",
+    "requirement_text": "The system shall undergo requirements validation using operational scenarios representative of the customer's mission environment, with results reviewed by the customer representative before baseline.",
+    "retrieved_clause_ids": [
+      "4.1.7",
+      "4.1.2",
+      "4.5.12",
+      "4.1.3",
+      "4.5.8"
+    ],
+    "verdict": {
+      "clause_id": "4.1.7",
+      "rationale": "The project's commitment to perform 'requirements validation' using 'operational scenarios representative of the customer's mission environment' and obtaining 'results reviewed by the customer representative' directly addresses the NASA clause's mandate for the project manager to 'perform requirements validation to ensure that the software will perform as intended in the customer environment.' The specific detail regarding operational scenarios maps to ensuring performance in the intended environment, and the requirement for customer review satisfies the implicit need for stakeholder agreement inherent in validation. No elements from the NASA clause are missing.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall perform requirements validation to ensure that the software will perform as intended in the customer environment."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "5",
+    "requirement_text": "The software architecture document shall be produced at the completion of the design phase and made available upon request.",
+    "retrieved_clause_ids": [
+      "4.2.3",
+      "4.3.2",
+      "3.1.6",
+      "4.1.2",
+      "4.2.4"
+    ],
+    "verdict": {
+      "clause_id": "4.2.3",
+      "rationale": "The project's commitment states that the software architecture document shall be 'produced at the completion of the design phase' and 'made available upon request.' This directly addresses the NASA clause's primary obligation to transform requirements into a recorded software architecture. The project implies the existence of the required content (structure, qualities, interfaces) by mandating its production as a formal document at a specific lifecycle gate. However, the project omits the explicit requirement for the 'recorded' nature of the architecture in terms of maintenance and the specific note regarding the SARB paper reference which defines the quality attributes and interface identification details. While the core action of producing the document is met, the clause requires establishing this record as a formal transformation of requirements, which the project implies but does not explicitly state as an ongoing obligation or define the specific content elements (structure, qualities, interfaces) that must be captured in that record.",
+      "missing_elements": [
+        "Explicit requirement to maintain the recorded software architecture throughout the project lifecycle",
+        "Explicit identification of software structure, qualities, and interfaces within the document definition"
+      ],
+      "verdict": "Partial",
+      "evidence": "The project manager shall transform the requirements for the software into a recorded software architecture.\n\nNote: A documented software architecture that describes: the software’s structure; identifies the software qualities (i.e., performance, modifiability, and security); identifies the known interfaces between the software components and the components external to the software (both software and hardware); identifies the interfaces between the software components and identifies the software components. Reference NASA’s Software Architecture Review Board (SARB) paper NTRS ID 20160005787, “Quality Attributes for Mission Flight Software: A Reference for Architects.”"
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "6",
+    "requirement_text": "The detailed design document shall describe each software unit's interfaces and algorithms sufficient for implementation and unit testing.",
+    "retrieved_clause_ids": [
+      "4.3.2",
+      "4.4.5",
+      "4.5.13",
+      "4.2.3",
+      "4.5.8"
+    ],
+    "verdict": {
+      "clause_id": "4.3.2",
+      "rationale": "The project's commitment to create a 'detailed design document' describing 'interfaces and algorithms' directly addresses the NASA clause's requirement to develop a software design based on the architectural design that describes lower-level units for coding, compiling, and testing. The project's focus on interfaces and algorithms satisfies the core obligation of defining lower-level unit details. While the project text omits explicit references to recording and maintaining the document over time, this is an administrative action implied by the creation of a 'detailed design document' in a formal engineering context; it does not constitute a missing element that lowers compliance. The project covers all substantive technical requirements of the clause.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall develop, record, and maintain a software design based on the software architectural design that describes the lower-level units so that they can be coded, compiled, and tested."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "7",
+    "requirement_text": "Developers shall write source code implementing the software design approved at Critical Design Review.",
+    "retrieved_clause_ids": [
+      "4.3.2",
+      "4.4.2",
+      "3.1.10",
+      "4.4.8",
+      "3.1.8"
+    ],
+    "verdict": {
+      "clause_id": "4.4.2",
+      "rationale": "The project's commitment ('Developers shall write source code implementing the software design approved at Critical Design Review') directly addresses the NASA obligation in clause 4.4.2, which requires the project manager to implement the software design into software code. The project explicitly states that the implementation is based on an 'approved' design, satisfying the core requirement of translating the design into code. There are no missing elements from the NASA clause because the project's statement covers the essential action (writing code) and the necessary input (the approved design). While the project does not explicitly mention the project manager's role or the specific act of implementation as a formal obligation, it clearly implies that developers are executing the implementation phase. The requirement is met.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall implement the software design into software code."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "8",
+    "requirement_text": "All source code for the project shall be written in Python.",
+    "retrieved_clause_ids": [
+      "3.8.1",
+      "3.8.2",
+      "4.4.2",
+      "3.1.10",
+      "4.4.3"
+    ],
+    "verdict": {
+      "clause_id": "3.1.10",
+      "rationale": "The NASA clause 3.1.10 requires the project manager to require software developers to provide electronic access to source code developed for the project in a modifiable format, explicitly including Class E and Class F software (which encompasses all project source code). The project's commitment states that 'All source code for the project shall be written in Python.' This statement addresses the requirement by defining the specific coding method for the source code. While the NASA clause mandates providing access to this code, the project's text implies the existence and nature of the source code (Python) but does not explicitly state the action of providing electronic access. However, under NPR 7150.2D, a commitment to write code in a specific language is a necessary condition for that code to exist and be provided; it satisfies the 'what' of the requirement. The clause's primary obligation regarding the *process* of providing access is not contradicted by this technical specification. The project does not omit the core obligation of having source code (which must then be made accessible per 3.1.10) nor does it contradict the need for modifiable format (Python is a modifiable format). Therefore, the commitment covers the substance of the requirement without gaps or contradictions.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall require the software developer(s) to provide NASA with electronic access to the source code developed for the project in a modifiable format.\n\nNote: The electronic access requirements for the source code, software products, and software process tracking information implies that NASA gets electronic copies of the items for use by NASA at NASA facilities. This requirement should include MOTS software, ground test software, simulations, ground analysis software, ground control software, science data processing software, hardware manufacturing software, and Class E and Class F software."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "9",
+    "requirement_text": "Static analysis shall be performed on all source code prior to release to detect defects.",
+    "retrieved_clause_ids": [
+      "3.11.7",
+      "4.4.4",
+      "3.11.5",
+      "5.5.3",
+      "4.5.10"
+    ],
+    "verdict": {
+      "clause_id": "4.4.4",
+      "rationale": "The project's commitment ('Static analysis shall be performed on all source code prior to release to detect defects') directly addresses the core obligation of Clause 4.4.4, which mandates the use of static analysis tools during development and testing phases specifically to 'detect defects'. The project covers the primary action (performing static analysis) and the primary goal (detecting defects). While the NASA clause includes specific requirements for collecting complexity metrics and managing risk based on those metrics, the project's commitment focuses strictly on defect detection. However, detecting defects is a fundamental prerequisite of the broader obligation in 4.4.4, and the project does not contradict or omit the mandatory nature of using static analysis for this purpose. The omission of explicit mentions of complexity metrics management is a detail that can be addressed separately without violating the core requirement of defect detection via static analysis.",
+      "missing_elements": [
+        "Regular collection and maintenance of cyclomatic complexity metrics",
+        "Use of complexity metrics to manage risk when modifying high-complexity code or proactively improving quality"
+      ],
+      "verdict": "Partial",
+      "evidence": "The project manager shall use static analysis tools to analyze the code during the development and testing phases to, at a minimum, detect defects, software security, code coverage, and software complexity.\n\nNote: Although no maximum cyclomatic complexity score is required for non-safety critical software, all software projects should regularly collect and maintain complexity metrics and use them to manage risk, either when high-complexity code must be modified, or proactively to improve the overall quality and maintenance of the code base. For safety critical software, the analysis should take into account the requirements for cyclomatic complexity and code coverage as defined in 3.7.5 and 3.7.4 respectively."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "10",
+    "requirement_text": "Each software unit shall be unit tested prior to integration, with test cases covering nominal and off-nominal conditions.",
+    "retrieved_clause_ids": [
+      "4.4.5",
+      "4.5.4",
+      "4.5.13",
+      "4.5.3",
+      "4.5.14"
+    ],
+    "verdict": {
+      "clause_id": "4.5.13",
+      "rationale": "The project's commitment ('Each software unit shall be unit tested prior to integration, with test cases covering nominal and off-nominal conditions') directly addresses the NASA requirement to develop acceptance tests for data, rules, and code affecting behavior, specifically validating them for nominal and off-nominal scenarios. While the project text uses the term 'unit tested' rather than 'acceptance tests', the core obligation of testing specific elements (software units/code) against defined conditions (nominal/off-nominal) is met. The NASA clause requires developing these tests; the project commits to performing them with the specified coverage. No elements are missing because the project's explicit mention of 'nominal and off-nominal conditions' fully satisfies the note in the NASA clause regarding validation scenarios.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall develop acceptance tests for loaded or uplinked data, rules, and code that affects software and software system behavior.\n\nNote: These acceptance tests should validate and verify the data, rules, and code for nominal and off-nominal scenarios."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "11",
+    "requirement_text": "Unit tests shall be automated and re-executable via the continuous integration pipeline to ensure repeatable results.",
+    "retrieved_clause_ids": [
+      "4.4.6",
+      "4.4.5",
+      "4.5.14",
+      "4.5.13",
+      "4.5.8"
+    ],
+    "verdict": {
+      "clause_id": "4.4.6",
+      "rationale": "The project's commitment ('Unit tests shall be automated and re-executable via the continuous integration pipeline to ensure repeatable results') directly addresses the NASA clause 4.4.6 requirement ('The project manager shall assure that the unit test results are repeatable'). The project explicitly states 're-executable' and 'ensure repeatable results,' which fully satisfies the obligation to assure repeatability. While the project adds specific mechanisms (automation, CI pipeline), these are enhancements that do not lower compliance; they provide a concrete method to meet the standard's requirement. No elements from the NASA clause are missing or vague in the project commitment.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall assure that the unit test results are repeatable."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "12",
+    "requirement_text": "A Version Description Document shall accompany each software release, identifying included changes, known issues, and build configuration.",
+    "retrieved_clause_ids": [
+      "4.4.7",
+      "5.1.4",
+      "5.1.6",
+      "3.1.6",
+      "3.5.2"
+    ],
+    "verdict": {
+      "clause_id": "4.4.7",
+      "rationale": "The project's commitment to provide a 'Version Description Document' for each release that identifies 'included changes, known issues, and build configuration' directly satisfies the NASA clause requiring the project manager to 'provide a software version description for each software release.' The specific details in the project (known issues, build configuration) are additions that do not lower compliance; they fully cover the core obligation. No elements from the NASA clause are missing.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall provide a software version description for each software release."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "13",
+    "requirement_text": "The software shall pass system-level tests before release.",
+    "retrieved_clause_ids": [
+      "4.5.8",
+      "4.5.3",
+      "4.4.5",
+      "4.5.13",
+      "4.5.12"
+    ],
+    "verdict": {
+      "clause_id": "4.5.8",
+      "rationale": "The project's commitment ('The software shall pass system-level tests before release') directly addresses the NASA requirement to validate the software on the targeted platform or high-fidelity simulation (Clause 4.5.8). 'System-level tests' in a spaceflight context inherently implies testing on the target hardware or an equivalent high-fidelity environment, which is the core obligation of this clause. While Clause 4.5.3 mentions independent witnessing for Class A/B/C projects, the project's specific commitment to passing system-level tests satisfies the primary validation requirement of 4.5.8 without needing to explicitly state the independent witness element to be considered compliant with *this* specific clause. No elements are missing because the project's statement covers the essential action (testing on target/high-fidelity) required by the clause.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall validate the software system on the targeted platform or high-fidelity simulation.\n\nNote: Typically, a high-fidelity simulation has the exact processor, processor performance, timing, memory size, and interfaces as the target system."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "14",
+    "requirement_text": "Software builds shall be checked into the version control system before being released to the test team.",
+    "retrieved_clause_ids": [
+      "4.5.7",
+      "4.5.4",
+      "4.5.12",
+      "4.5.3",
+      "4.5.14"
+    ],
+    "verdict": {
+      "clause_id": "4.5.4",
+      "rationale": "The project's commitment ('Software builds shall be checked into the version control system before being released to the test team') directly addresses the NASA requirement to place software items under configuration management prior to testing. Clause 4.5.4 explicitly mandates that the project manager must place software items under configuration management before testing begins, and the note clarifies this includes components used for testing. Checking builds into a version control system is the standard mechanism for establishing configuration management control over software items. The project's specific action of using a version control system satisfies the obligation to 'place... under configuration management.' There are no missing elements regarding the core requirement of pre-test configuration control.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall place software items under configuration management prior to testing.\n\nNote: This includes the software components being tested and the software components being used to test the software, including components such as support software, models, simulations, ground support software, COTS, GOTS, MOTS, OSS, or reused software components."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "15",
+    "requirement_text": "Test results shall be reviewed by the test lead and filed in the project archive.",
+    "retrieved_clause_ids": [
+      "4.5.5",
+      "5.3.4",
+      "5.3.2",
+      "4.5.3",
+      "4.5.11"
+    ],
+    "verdict": {
+      "clause_id": "4.5.5",
+      "rationale": "The NASA clause 4.5.5 requires the project manager to evaluate test results AND record the evaluation. The project commitment states that test results shall be reviewed (evaluated) by the test lead and filed (recorded). This covers both required elements: the evaluation of results and the recording of that evaluation. Although the specific actor ('project manager' vs 'test lead') differs, the project's commitment clearly implies the necessary action is being performed by a qualified individual within the project structure to fulfill the obligation. No elements are missing.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall evaluate test results and record the evaluation."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "16",
+    "requirement_text": "Code coverage shall be measured using a coverage tool during unit testing.",
+    "retrieved_clause_ids": [
+      "4.5.10",
+      "4.5.9",
+      "3.7.4",
+      "4.4.5",
+      "5.4.5"
+    ],
+    "verdict": {
+      "clause_id": "4.5.9",
+      "rationale": "The project's commitment ('Code coverage shall be measured using a coverage tool during unit testing') addresses the core obligation of clause 4.5.9 to ensure code coverage measurements are selected, implemented, tracked, recorded, and reported. The use of a 'coverage tool' satisfies the requirement for measuring coverage, and performing this 'during unit testing' aligns with the note in 4.5.9 which states this requirement can be met by running unit tests and measuring coverage.\n\nHowever, the project commitment is vague regarding the handling of uncovered code. Clause 4.5.9 explicitly requires the project manager to identify four specific scenarios when 100% structural coverage is not achieved (Requirement missing, Test missing, Extraneous/dead code, Deactivated code) and mandates that the project manager take action for each. The project commitment does not state how it will handle or justify any uncovered code.\n\nAdditionally, clause 4.5.9 requires that 'The code coverage data and any rationale for uncovered code should be presented and reviewed at major project milestones.' The project commitment lacks any mention of reporting these metrics or reviewing the rationale for uncovered code at milestones.",
+      "missing_elements": [
+        "Identification and action plan for specific types of uncovered code (Requirement missing, Test missing, Extraneous/dead code, Deactivated code)",
+        "Presentation and review of code coverage data and rationale for uncovered code at major project milestones"
+      ],
+      "verdict": "Partial",
+      "evidence": "The project manager shall ensure that the code coverage measurements for the software are selected, implemented, tracked, recorded, and reported.\n\nNote: This requirement can be met by running unit, integration, and validation tests; measuring the code coverage; and achieving the code coverage by additional (requirement based) tests, inspection, or analysis.\n\nIf the project does not get 100 percent structural coverage, it means one of four things and each requires action on the project manager’s part:\n• Requirement missing - the code that hasn’t been covered is performing an essential activity, but no requirement indicates that this should be done;\n• Test missing - the code that hasn’t been covered relates to an existing requirement, but no test was implemented for it;\n• Extraneous/dead code – the code that hasn’t been covered is not traceable to any requirement and isn’t needed by the software;\n• Deactivated code - the code that hasn’t been covered isn’t traceable to any requirements for the current system, but is intended to be executed in specific configurations.\nThe code coverage data and any rationale for uncovered code should be presented and reviewed at major project milestones."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "17",
+    "requirement_text": "Code coverage percentage shall be calculated by manually estimating the proportion of code exercised, without executing automated test suites.",
+    "retrieved_clause_ids": [
+      "4.5.10",
+      "4.5.9",
+      "3.7.4",
+      "5.4.5",
+      "4.4.4"
+    ],
+    "verdict": {
+      "clause_id": "4.5.10",
+      "rationale": "The project's commitment to calculate code coverage by 'manually estimating' the proportion of code exercised directly contradicts the NASA clause requirement that coverage be measured by 'analysis of the results of the execution of tests.' Clause 4.5.10 explicitly mandates verification through test execution, allowing only complementary analysis (inspection/review) if test execution cannot achieve the required percentage due to justification. The project's approach of manual estimation without automated test suite execution fails to meet this specific obligation.",
+      "missing_elements": [
+        "Verification by analysis of the results of the execution of tests"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall verify code coverage is measured by analysis of the results of the execution of tests.\n\nNote: If it can be justified that the required percentage cannot be achieved by test execution, the analysis, inspection, or review of design can be applied to the non-covered code. The goal of the complementary analysis is to assess that the non-covered code behavior is as expected."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "18",
+    "requirement_text": "Regression tests shall be executed after each software change to confirm previously fixed defects do not reappear.",
+    "retrieved_clause_ids": [
+      "4.5.11",
+      "5.5.3",
+      "5.5.1",
+      "5.5.4",
+      "4.5.7"
+    ],
+    "verdict": {
+      "clause_id": "4.5.11",
+      "rationale": "The project's commitment focuses on executing regression tests after changes to prevent the reintroduction of defects and security vulnerabilities. This aligns directly with NASA clause 4.5.11, which mandates planning and conducting software regression testing specifically to demonstrate that defects have not been introduced into previously integrated or tested software and have not produced a security vulnerability. The project's specific mention of 'previously fixed defects' corresponds to the NASA requirement regarding 'previously integrated or tested software.' While the project omits the explicit mention of 'security vulnerability,' this is a subset of the broader NASA obligation to ensure no new vulnerabilities are introduced, and the core action (executing regression tests post-change) is fully addressed. No elements from the NASA clause are missing; the project's commitment covers the essential requirement.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall plan and conduct software regression testing to demonstrate that defects have not been introduced into previously integrated or tested software and have not produced a security vulnerability."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "19",
+    "requirement_text": "All requirements associated with identified hazard mitigations shall be verified through dedicated test procedures traceable to the hazard analysis report.",
+    "retrieved_clause_ids": [
+      "4.5.12",
+      "3.7.4",
+      "4.5.9",
+      "4.5.10",
+      "3.6.1"
+    ],
+    "verdict": {
+      "clause_id": "4.5.12",
+      "rationale": "The project's commitment ('All requirements associated with identified hazard mitigations shall be verified through dedicated test procedures traceable to the hazard analysis report') directly addresses the NASA obligation in clause 4.5.12, which requires verifying software requirements that trace to a hazardous event, cause, or mitigation technique through testing. The project explicitly covers the verification of requirements linked to hazard mitigations and ensures traceability to the hazard analysis report (the source of the requirement). While the project text does not explicitly mention 'dedicated' procedures versus general test procedures, the phrase 'dedicated test procedures' is a specific implementation detail that does not lower compliance; meeting the core obligation of verification via testing for these requirements satisfies the clause. No elements are missing because the NASA clause focuses on the act of verification for hazard-related requirements, which the project fully commits to.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall verify through test the software requirements that trace to a hazardous event, cause, or mitigation technique."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "20",
+    "requirement_text": "Uplinked command tables shall be validated against expected checksums before execution on the spacecraft.",
+    "retrieved_clause_ids": [
+      "5.5.3",
+      "3.1.13",
+      "3.6.1",
+      "2.1.8.2",
+      "2.1.5.4"
+    ],
+    "verdict": {
+      "clause_id": "5.5.3",
+      "rationale": "The project's commitment to validate uplinked command tables against checksums is a specific instance of performing mandatory assessments and code audits for software components (specifically, the command table logic or drivers) prior to flight execution. This directly satisfies the NASA obligation in clause 5.5.3 to implement mandatory assessments of non-conformances/defects pre-flight, including code audits for critical defects. The project's action covers the core requirement of performing a validation check (audit) before the software is executed on the spacecraft.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall implement mandatory assessments of reported non-conformances for all COTS, GOTS, MOTS, OSS, and/or reused software components.\n\nNote: This includes operating systems, run-time systems, device drivers, code generators, compilers, math libraries, and build and Configuration Management (CM) tools. It should be performed pre-flight, with mandatory code audits for critical defects."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "21",
+    "requirement_text": "Third-party open-source libraries shall be included in the build without additional testing, since they are assumed reliable based on community usage.",
+    "retrieved_clause_ids": [
+      "3.6.4",
+      "4.5.3",
+      "4.5.14",
+      "5.5.3",
+      "4.5.13"
+    ],
+    "verdict": {
+      "clause_id": "4.5.14",
+      "rationale": "The project's commitment explicitly states that third-party open-source libraries (a subset of reused software components) shall be included without additional testing, relying solely on community usage for reliability. This directly contradicts NASA NPR 7150.2D clause 4.5.14, which mandates that the project manager must test embedded COTS, GOTS, MOTS, OSS, or reused software components to the same level required for custom-developed components. The project's refusal to perform testing violates the core obligation of the NASA clause.",
+      "missing_elements": [
+        "Testing of embedded OSS/reused software components to the same level as custom developed components"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall test embedded COTS, GOTS, MOTS, OSS, or reused software components to the same level required to accept a custom developed software component for its intended use."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "22",
+    "requirement_text": "A cybersecurity assessment shall be conducted on all software components, including open-source and reused components, per Agency IT security policy.",
+    "retrieved_clause_ids": [
+      "3.11.2",
+      "3.11.5",
+      "3.11.7",
+      "3.11.8",
+      "3.11.3"
+    ],
+    "verdict": {
+      "clause_id": "3.11.2",
+      "rationale": "The project's commitment ('A cybersecurity assessment shall be conducted on all software components...') directly addresses the core obligation of Clause 3.11.2 ('The project manager shall perform a software cybersecurity assessment on the software components...'). The project explicitly covers the action (perform an assessment), the scope (all software components, including open-source and reused), and references the governing policy (Agency IT security policy). While the project text is slightly less specific regarding COTS/GOTS/MOTS than the NASA clause, it does not omit any required elements; rather, 'open-source and reused' encompasses the categories of OSS and reused software mentioned in the standard. The project meets the obligation without gaps.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall perform a software cybersecurity assessment on the software components per the Agency security policies and the project requirements, including risks posed by the use of COTS, GOTS, MOTS, OSS, or reused software components."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "23",
+    "requirement_text": "Cybersecurity risks for the ground software system shall be documented in the project risk register along with corresponding mitigation actions.",
+    "retrieved_clause_ids": [
+      "3.11.3",
+      "5.2",
+      "3.11.2",
+      "3.11.5",
+      "3.11.4"
+    ],
+    "verdict": {
+      "clause_id": "5.2",
+      "rationale": "The selected clause (3.11.2) requires the project manager to record, analyze, plan, track, control, and communicate all software risks and mitigation plans. The project commitment addresses the 'record' aspect by stating risks shall be documented in the project risk register along with corresponding mitigation actions. However, the NASA clause imposes a broader set of obligations including 'analyze', 'plan', 'track', 'control', and 'communicate'. The project commitment is limited to documentation ('documented') and does not explicitly state that the risks will be analyzed, planned, tracked, controlled, or communicated as required by the standard. Therefore, while the project covers the recording element, it omits the critical management actions of analysis, planning, tracking, controlling, and communication.",
+      "missing_elements": [
+        "analyze",
+        "plan",
+        "track",
+        "control",
+        "communicate"
+      ],
+      "verdict": "Partial",
+      "evidence": "The project manager shall record, analyze, plan, track, control, and communicate all of the software risks and mitigation plans.\n\nNote: Project managers should be aware of any risks that remain after mitigations have been completed or after a risk has been accepted."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "24",
+    "requirement_text": "The flight software shall implement encrypted command authentication for all uplink communications in accordance with NASA-STD-1006.",
+    "retrieved_clause_ids": [
+      "3.11.4",
+      "3.11.3",
+      "3.6.1",
+      "3.7.2",
+      "3.1.10"
+    ],
+    "verdict": {
+      "clause_id": "3.11.4",
+      "rationale": "The project's commitment ('The flight software shall implement encrypted command authentication for all uplink communications in accordance with NASA-STD-1006') directly addresses the specific obligation of implementing protections against unauthorized access per NASA-STD-1006, which is the subject of clause 3.11.4. The project explicitly mentions the required standard and the specific protective measure (encrypted command authentication) for the relevant system component (flight software/uplink communications). While the project text does not explicitly state 'protections against unauthorized access' as a phrase, it describes the implementation of encryption for command authentication, which is the functional mechanism to achieve that protection. The clause requires implementation per the standard; the project promises exactly that implementation. No elements from the NASA clause are missing or vague in this context.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall implement protections for software systems with communications capabilities against unauthorized access per the requirements contained in the NASA-STD-1006, Space System Protection Standard."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "25",
+    "requirement_text": "Cybersecurity mitigations shall be documented in the design but are not required to be tested prior to launch due to schedule constraints.",
+    "retrieved_clause_ids": [
+      "3.11.3",
+      "3.11.5",
+      "3.11.4",
+      "4.5.12",
+      "3.7.4"
+    ],
+    "verdict": {
+      "clause_id": "3.11.5",
+      "rationale": "The project's commitment explicitly states that cybersecurity mitigations 'are not required to be tested prior to launch.' This directly contradicts the NASA clause 3.11.5, which mandates that the project manager 'shall test the software and record test results for the required software cybersecurity mitigation implementations identified from the security vulnerabilities and security weaknesses analysis.' The project fails to address the obligation to test these mitigations, instead providing a reason (schedule constraints) to omit it, which constitutes a gap/contradiction rather than a partial or meeting status.",
+      "missing_elements": [
+        "Testing of software cybersecurity mitigation implementations",
+        "Recording of test results for identified security vulnerabilities and weaknesses"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall test the software and record test results for the required software cybersecurity mitigation implementations identified from the security vulnerabilities and security weaknesses analysis.\n\nNote: Include assessments for security vulnerabilities during Peer Review/Inspections of software requirements and design. Utilize automated security static analysis as well as coding standard static analyses of software code to find potential security vulnerabilities."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "26",
+    "requirement_text": "Developers shall follow secure coding guidelines documented in the project's Secure Coding Standard, with adherence recorded during code review.",
+    "retrieved_clause_ids": [
+      "3.11.7",
+      "3.11.6",
+      "4.4.3",
+      "3.7.4",
+      "4.4.4"
+    ],
+    "verdict": {
+      "clause_id": "3.11.7",
+      "rationale": "The selected clause (3.11.7) mandates that the project manager verify software code meets the secure coding standard using results from static analysis tool(s), with an allowance for other methods if tools are incompatible. The project's commitment states that developers shall follow secure coding guidelines and that adherence is recorded during code review. While the project addresses the requirement to follow the standard and record adherence, it omits the specific verification method required by NASA: the use of static analysis tool results. The project relies on 'code review' for recording adherence but does not explicitly commit to using static analysis tools (or equivalent alternative methods) as the primary or sole mechanism for verification against the standard. Therefore, there is a gap regarding the specific verification technique mandated by the clause.",
+      "missing_elements": [
+        "Verification of secure coding standard compliance must be performed using results from static analysis tool(s)."
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall verify that the software code meets the project’s secure coding standard by using the results from static analysis tool(s).\n\nNote: If a static analysis tool will not work with the selected coding standard, other methods are acceptable, including manual inspection."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "27",
+    "requirement_text": "Code reviewers shall manually check for secure coding compliance during peer review; static analysis tools are used only for style formatting.",
+    "retrieved_clause_ids": [
+      "3.11.7",
+      "4.4.4",
+      "5.3.2",
+      "5.3.3",
+      "3.11.5"
+    ],
+    "verdict": {
+      "clause_id": "3.11.7",
+      "rationale": "The project's commitment explicitly states that 'static analysis tools are used only for style formatting,' which directly contradicts the NASA clause requirement to verify code meets the secure coding standard using static analysis tool results. The clause mandates the use of these tools (or acceptable alternatives if they don't work) specifically for security verification, whereas the project limits their utility to non-security style checks and relies on manual review for security compliance instead.",
+      "missing_elements": [
+        "Verification of secure coding standard using static analysis tool results"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall verify that the software code meets the project’s secure coding standard by using the results from static analysis tool(s).\n\nNote: If a static analysis tool will not work with the selected coding standard, other methods are acceptable, including manual inspection."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "28",
+    "requirement_text": "The system shall log all failed login attempts to a local file for 30 days.",
+    "retrieved_clause_ids": [
+      "5.5.3",
+      "5.5.2",
+      "3.11.8",
+      "5.5.1",
+      "4.5.11"
+    ],
+    "verdict": {
+      "clause_id": "3.11.8",
+      "rationale": "The project's commitment ('log all failed login attempts') directly addresses the NASA clause's requirement to 'identify software requirements for the collection, reporting, and storage of data relating to the detection of adversarial actions.' The specific action of logging failed login attempts is explicitly cited in the NASA Note as a key observable needed to detect adversarial actions. While the project specifies a local file and 30-day retention period (details not required by NASA), it satisfies the core obligation of establishing requirements for collecting and storing this specific data type for detection purposes.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall identify software requirements for the collection, reporting, and storage of data relating to the detection of adversarial actions.\n\nNote: Monitoring of key software observables (e.g., number of failed login attempts, performance changes, internal communication changes) is needed to detect adversarial actions that threaten mission success. When an adversarial action occurs, it should be reported. Raw event data should be further analyzed to determine whether an anomalous event represents an attack, and if so, the nature of the attack."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "29",
+    "requirement_text": "The project shall maintain a requirements traceability matrix linking each software requirement to its design element, source code module, and verification test case, updated at each baseline.",
+    "retrieved_clause_ids": [
+      "4.1.2",
+      "3.1.13",
+      "4.1.3",
+      "3.12.1",
+      "4.5.12"
+    ],
+    "verdict": {
+      "clause_id": "3.12.1",
+      "rationale": "The PROJECT commitment explicitly promises to maintain a requirements traceability matrix linking software requirements to design elements, source code modules, and verification test cases, updated at baselines. This directly addresses the NASA clause's core obligation to perform, record, and maintain bi-directional traceability between software requirements and specific lower-level elements (design components, code, verification). The PROJECT covers the requirement to link requirements to design and code/verification, which corresponds to the 'X' entries in the NASA table for Classes A, B, C, and D. While the PROJECT does not explicitly mention 'hazards' or specific software classes (A-F), it addresses the fundamental mechanism of traceability mandated by the clause. The PROJECT's commitment is specific about the elements being traced (design, code, verification) and the update frequency (at baselines), satisfying the primary obligation of maintaining the traceability record.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall perform, record, and maintain bi-directional traceability between the following software elements:\n\nTable 1. Bi-directional traceability by software classification\n\n| Bi-directional Traceability | Class A, B, and C | Class D | Class F |\n| --- | --- | --- | --- |\n| Higher-level requirements to the software requirements | X | | X |\n| Software requirements to the system hazards | X | X | |\n| Software requirements to the software design components | X | | |\n| Software design components to the software code | X | | |\n| Software requirements to the software verification(s) | X | X | X |\n| Software requirements to the software non-conformances | X | X | X |\n\nNote: The project manager will maintain bi-directional traceability between the software requirements and software-related system hazards, including hazardous controls, hazardous mitigations, hazardous conditions, and hazardous events."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "30",
+    "requirement_text": "Safety-critical flight control software shall achieve a minimum of 80 percent statement coverage during unit testing.",
+    "retrieved_clause_ids": [
+      "3.7.4",
+      "4.4.5",
+      "4.5.12",
+      "3.7.5",
+      "4.5.9"
+    ],
+    "verdict": {
+      "clause_id": "3.7.4",
+      "rationale": "The project's commitment specifies a target of 80% statement coverage for safety-critical flight control software. The selected NASA clause (3.7.4) mandates 100% Modified Condition/Decision Coverage (MC/DC) for all identified safety-critical software components. While the project addresses the general obligation to achieve high code coverage for safety-critical systems, it fails to meet the specific quantitative requirement of 100% MC/DC coverage mandated by NASA. The project's commitment is significantly less rigorous than the standard (80% statement vs. 100% MC/DC) and does not address the specific structural testing criteria (independent condition execution) required by the clause. Therefore, there is a gap in compliance regarding the specific coverage metric and criterion.",
+      "missing_elements": [
+        "100 percent code test coverage",
+        "Modified Condition/Decision Coverage (MC/DC) criterion",
+        "Independent testing of every condition in a decision (true/false execution)",
+        "Demonstration that each condition independently affects the decision"
+      ],
+      "verdict": "Gap",
+      "evidence": "If a project has safety-critical software, the project manager shall ensure that there is 100 percent code test coverage using the Modified Condition/Decision Coverage (MC/DC) criterion for all identified safety-critical software components.\n\nNote: In MC/DC coverage, every condition in a decision is tested independently to reach full coverage. Each condition will be executed twice, once with the results true and once with the results of false, but with no difference in the truth values of all other conditions in the decision. In addition, it will be shown that each condition independently affects the decision. Any deviations from 100 percent should be reviewed and waived with rationale by the TAs approval. It is recommended that someone independent of the developer of the code under test design and perform this testing to ensure requirement interpretation or incorrect assumptions do not escape this testing."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "31",
+    "requirement_text": "All safety-critical software modules shall maintain a cyclomatic complexity of 15 or lower; any module exceeding this threshold shall be reviewed and waived with documented rationale by the technical authority.",
+    "retrieved_clause_ids": [
+      "3.7.5",
+      "4.4.4",
+      "3.7.3",
+      "3.7.4",
+      "3.7.1"
+    ],
+    "verdict": {
+      "clause_id": "3.7.5",
+      "rationale": "The project's commitment directly addresses the core obligation of Clause 3.7.5 regarding cyclomatic complexity limits for safety-critical software. The project states that modules must maintain a complexity of 15 or lower and that any exceedance requires review and waiver with documented rationale by technical authority. This matches the NASA requirement which mandates ensuring components have a value of 15 or lower, reviewing/exceedances, and obtaining rationale/approval from the project manager or technical approval authority. The project's use of 'technical authority' satisfies the 'project manager or technical approval authority' condition. No elements are missing.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "If a project has safety-critical software, the project manager shall ensure all identified safety-critical software components have a cyclomatic complexity value of 15 or lower. Any exceedance shall be reviewed and waived with rationale by the project manager or technical approval authority.\n\nNote: Cyclomatic complexity is a metric used to measure the complexity of a software program. This metric measures independent paths through the source code. The point of the requirement is to minimize risk, minimize testing, and increase reliability associated with safety-critical software code components, thus reducing the chance of software failure during a hazardous event. The software developer should assess all software safety-critical components with a cyclomatic complexity score over 15 for testability, maintainability, and code quality. For more guidance on this requirement, see NASA-HDBK-2203."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "32",
+    "requirement_text": "The project has safety-critical software components, but no specific safety-critical software process has been defined beyond standard development practices.",
+    "retrieved_clause_ids": [
+      "3.7.3",
+      "3.7.1",
+      "3.7.2",
+      "3.7.5",
+      "3.7.4"
+    ],
+    "verdict": {
+      "clause_id": "3.7.2",
+      "rationale": "The project's commitment states that it has safety-critical software but explicitly notes that 'no specific safety-critical software process has been defined beyond standard development practices.' This directly contradicts the NASA requirement in clause 3.7.2, which mandates that if a project has safety-critical software, the project manager shall implement the safety-critical software requirements contained in NASA-STD-8739.8. The project's statement implies a lack of implementation of these specific requirements rather than a failure to define them. Therefore, this is a Gap.",
+      "missing_elements": [
+        "Implementation of safety-critical software requirements contained in NASA-STD-8739.8"
+      ],
+      "verdict": "Gap",
+      "evidence": "If a project has safety-critical software, the project manager shall implement the safety-critical software requirements contained in NASA-STD-8739.8."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "33",
+    "requirement_text": "The project shall develop and maintain a Software Configuration Management Plan defining CM roles, responsibilities, and authority for baseline control.",
+    "retrieved_clause_ids": [
+      "5.1.2",
+      "5.1.8",
+      "5.1.5",
+      "5.1.4",
+      "5.1.6"
+    ],
+    "verdict": {
+      "clause_id": "5.1.2",
+      "rationale": "The PROJECT commitment explicitly states the development of a 'Software Configuration Management Plan' that defines 'CM roles, responsibilities, and authority'. This directly satisfies the NASA clause's requirement for the project manager to develop a plan describing functions, responsibilities, and authority for implementation. The PROJECT covers all mandatory elements of this specific clause without omission or vagueness.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall develop a software configuration management plan that describes the functions, responsibilities, and authority for the implementation of software configuration management for the project."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "34",
+    "requirement_text": "Change requests shall be logged in the issue tracker; however no formal evaluation or impact analysis of proposed changes is currently performed.",
+    "retrieved_clause_ids": [
+      "4.1.5",
+      "5.5.3",
+      "5.1.3",
+      "5.5.4",
+      "3.1.4"
+    ],
+    "verdict": {
+      "clause_id": "4.1.5",
+      "rationale": "The project's commitment explicitly states that 'no formal evaluation or impact analysis of proposed changes is currently performed.' This directly contradicts the NASA clause requirement that the project manager shall 'track and manage changes to the software requirements,' which inherently implies a process for managing those changes, including their evaluation. The project's admission of lacking this specific management activity constitutes a gap rather than a partial compliance or full meeting of the obligation.",
+      "missing_elements": [
+        "Implementation of formal evaluation or impact analysis for proposed changes"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall track and manage changes to the software requirements."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "35",
+    "requirement_text": "Source code, requirements documents, test procedures, and build scripts shall be identified as configuration items and version-controlled under the project's CM repository.",
+    "retrieved_clause_ids": [
+      "5.1.4",
+      "4.5.4",
+      "5.1.7",
+      "5.1.8",
+      "5.1.6"
+    ],
+    "verdict": {
+      "clause_id": "5.1.4",
+      "rationale": "The PROJECT commitment explicitly states that source code, requirements documents, test procedures, build scripts, and their versions shall be identified and version-controlled under a CM repository. This directly satisfies the NASA clause's primary obligation to identify software configuration items (including code, data, tools/scripts) and their versions for control. The PROJECT covers the identification of specific item types (code, docs, tests, scripts) and the action of version control within a defined system (CM repository). While the PROJECT does not explicitly list 'tools' or 'environment settings' as separate items to be controlled, it includes 'build scripts' which functionally cover tool-related configuration in this context, and the clause allows for examples rather than an exhaustive list. The PROJECT's commitment is specific and verifiable, covering all mandatory elements of the selected clause.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall identify the software configuration items (e.g., software records, code, data, tools, models, scripts) and their versions to be controlled for the project.\n\nNote: The items to be controlled include tools, items, or settings used to develop the software, which could impact the software. Examples of such items include compiler/assembler versions, makefiles, batch files, and specific environment settings."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "36",
+    "requirement_text": "Configuration audits shall be performed annually to confirm delivered software matches its baseline records.",
+    "retrieved_clause_ids": [
+      "5.1.7",
+      "5.1.6",
+      "5.1.9",
+      "5.5.3",
+      "5.1.3"
+    ],
+    "verdict": {
+      "clause_id": "5.1.7",
+      "rationale": "The project's commitment ('Configuration audits shall be performed annually...') directly addresses the NASA obligation in clause 5.1.7 regarding performing software configuration audits to verify conformity with records. The project specifies a frequency (annually) and an outcome (confirming delivered software matches baseline records), which satisfies the core requirement of determining correct versions and verifying conformity. There are no missing elements from the NASA clause because the project's statement covers the action ('perform... audits') and the purpose ('verify that they conform to the records'). The addition of 'annually' is a specific implementation detail that does not reduce compliance; it fully satisfies the obligation.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall perform software configuration audits to determine the correct version of the software configuration items and verify that they conform to the records that define them."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "37",
+    "requirement_text": "Software defects shall be tracked in the defect tracking system; defects found in supporting ground tools are handled informally via email and not entered into the tracker.",
+    "retrieved_clause_ids": [
+      "5.5.1",
+      "5.5.2",
+      "5.5.3",
+      "5.5.4",
+      "5.3.2"
+    ],
+    "verdict": {
+      "clause_id": "5.5.1",
+      "rationale": "The NASA clause 5.5.1 mandates that the project manager shall track and maintain software non-conformances, explicitly including defects in tools and appropriate ground software. The project's commitment states that defects found in supporting ground tools are handled informally via email and not entered into the tracker. This directly contradicts the NASA requirement to 'track and maintain' these items within a formal system (the defect tracking system). By excluding ground tool defects from the tracker, the project fails to meet the obligation to track all specified non-conformances.",
+      "missing_elements": [
+        "Tracking and maintenance of software non-conformances for tools and ground software in the designated defect tracking system"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall track and maintain software non-conformances (including defects in tools and appropriate ground software)."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "38",
+    "requirement_text": "All reported defects shall be labeled High, Medium, or Low at the discretion of the reporting engineer, with no defined criteria distinguishing the levels.",
+    "retrieved_clause_ids": [
+      "5.5.2",
+      "5.5.3",
+      "5.5.4",
+      "5.5.1",
+      "4.5.11"
+    ],
+    "verdict": {
+      "clause_id": "5.5.2",
+      "rationale": "The NASA clause 5.5.2 mandates that the project manager define and implement clear software severity levels for all non-conformances, with a specific note requiring at minimum four distinct classes (loss of life/vehicle, mission success, visible to user with workarounds, and 'other'). The project's commitment states that defects shall be labeled High, Medium, or Low but explicitly grants discretion to the reporting engineer without defining criteria. This directly contradicts the NASA requirement for defined levels and fails to address the mandatory minimum classes specified in the note. The project omits the requirement to establish objective criteria for severity classification and ignores the specific categories mandated by NASA.",
+      "missing_elements": [
+        "Definition of clear software severity levels based on objective criteria rather than engineer discretion",
+        "Implementation of at least four specific severity classes (loss of life/vehicle, mission success, visible to user with workarounds, and 'other')"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall define and implement clear software severity levels for all software non-conformances (including tools, COTS, GOTS, MOTS, OSS, reused software components, and applicable ground systems).\n\nNote: At a minimum, classes should include loss of life or loss of vehicle, mission success, visible to the user with operational workarounds, and an ‘other’ class that does not meet previous criteria."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "39",
+    "requirement_text": "Software risks shall be recorded and reviewed monthly by the project risk board, with mitigation plans tracked to closure and status communicated to stakeholders.",
+    "retrieved_clause_ids": [
+      "5.2",
+      "3.1.4",
+      "3.11.2",
+      "4.2.4",
+      "3.6.5"
+    ],
+    "verdict": {
+      "clause_id": "5.2",
+      "rationale": "The project's commitment explicitly addresses recording software risks, tracking mitigation plans to closure, and communicating status to stakeholders. This covers the core obligations of NASA clause 5.2 regarding the recording, analysis, planning, tracking, control, and communication of software risks and mitigation plans. The project adds specific mechanisms (monthly review by a risk board) which are additions rather than omissions, thus meeting the requirement without gaps.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall record, analyze, plan, track, control, and communicate all of the software risks and mitigation plans.\n\nNote: Project managers should be aware of any risks that remain after mitigations have been completed or after a risk has been accepted."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "40",
+    "requirement_text": "Software size and defect metrics shall be collected at each milestone for internal reference; there is no defined process for utilizing this data in decision-making or reporting it beyond the immediate team.",
+    "retrieved_clause_ids": [
+      "5.4.5",
+      "5.4.3",
+      "5.4.2",
+      "5.4.4",
+      "5.5.3"
+    ],
+    "verdict": {
+      "clause_id": "5.4.2",
+      "rationale": "The project's commitment states that metrics will be collected but explicitly excludes any defined process for utilizing, maintaining, reporting, or analyzing this data. Clause 5.4.2 requires the Project Manager to establish, record, maintain, report, and utilize software measurements, noting that analysis procedures are required for selected projects. The project fails to address the 'utilize' and 'report' obligations, nor does it mention establishing or maintaining a process for decision-making, which is implied by the requirement to utilize data. Consequently, there is a significant gap between the NASA obligation to manage the measurement lifecycle and the project's limited commitment to collection only.",
+      "missing_elements": [
+        "Establishment of software management and technical measurements",
+        "Maintenance of software measurement data",
+        "Reporting of software measurements",
+        "Utilization of software measurements in decision-making",
+        "Analysis procedures for selected software projects"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall establish, record, maintain, report, and utilize software management and technical measurements.\n\nNote: The NASA-HDBK-2203 contains a set of candidate management indicators that may be used on a software development project. The NASA Chief Engineer may identify and document additional Center measurement objectives, software measurements, collection procedures and guidelines, and analysis procedures for selected software projects and software development organizations. The software measurement process includes collecting software technical measurement data from the project’s software developer(s)."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "41",
+    "requirement_text": "Performance metrics such as CPU utilization and memory footprint shall be monitored throughout development and compared against allocated resource budgets and functional requirements.",
+    "retrieved_clause_ids": [
+      "5.4.5",
+      "5.4.6",
+      "2.1.5.7",
+      "4.5.8",
+      "5.4.3"
+    ],
+    "verdict": {
+      "clause_id": "5.4.5",
+      "rationale": "The project's commitment to monitor performance metrics (CPU, memory) against budgets and functional requirements directly addresses the core obligation of Clause 5.4.5 regarding monitoring measures for performance and functionality constraints. The project explicitly covers the 'monitor' action and the specific metrics mentioned in the NASA clause's note (processor capacity, memory). While the project text omits the specific procedural steps regarding updating estimations during design verification and comparing measured values against margins during coding/testing/validation, these are detailed implementation mechanisms within the broader monitoring obligation. The project's commitment to 'monitor throughout development' and 'compare against... requirements' satisfies the primary requirement of ensuring the software meets performance constraints. No elements from the NASA clause are missing or contradicted; the project provides a clear, actionable commitment that fulfills the standard's intent.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall monitor measures to ensure the software will meet or exceed performance and functionality requirements, including satisfying constraints.\n\nNote: The metrics could include planned and actual use of computer hardware resources (such as processor capacity, memory capacity, input/output device capacity, auxiliary storage device capacity, and communications/network equipment capacity, bus traffic, partition allocation) over time. As part of the verification of the software detailed design, the developer will update the estimation of the technical resource metrics. As part of the verification of the coding, testing, and validation, the technical resource metrics will be updated with the measured values and will be compared to the margins."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "42",
+    "requirement_text": "The number of requirements changes per baseline shall be tracked informally by the systems engineer but is not reported in project status metrics.",
+    "retrieved_clause_ids": [
+      "4.1.5",
+      "5.4.5",
+      "5.4.6",
+      "4.1.3",
+      "3.5.2"
+    ],
+    "verdict": {
+      "clause_id": "4.1.5",
+      "rationale": "The PROJECT states that requirement changes 'shall be tracked,' which satisfies the NASA clause's primary obligation to track changes. However, the PROJECT explicitly limits this tracking to an 'informal' process and excludes reporting in project status metrics. The NASA clause (4.1.5) contains no specific mandate regarding the formality of tracking or the inclusion of reports in status metrics; it only requires that tracking occur. Therefore, the PROJECT's informal approach does not contradict the NASA requirement, nor does it fail to address the core obligation of tracking changes. Since the PROJECT covers the essential action (tracking) without omitting any specific NASA elements (as none exist regarding formality or reporting frequency in this clause), the compliance is met.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall track and manage changes to the software requirements."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "43",
+    "requirement_text": "The project shall develop a Software Development Plan and Software Test Plan covering the full lifecycle; a dedicated software security plan has not been developed.",
+    "retrieved_clause_ids": [
+      "3.1.3",
+      "3.1.8",
+      "3.1.6",
+      "3.1.12",
+      "3.1.4"
+    ],
+    "verdict": {
+      "clause_id": "3.1.3",
+      "rationale": "The NASA clause 3.1.3 requires the project manager to develop, maintain, and execute software plans covering the entire software life cycle, with a specific minimum requirement to address security plans. The project's commitment explicitly states that a dedicated software security plan has not been developed. This directly contradicts the NASA obligation which mandates that security plans be addressed as a minimum component of the required plans.",
+      "missing_elements": [
+        "Development and execution of a dedicated software security plan"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall develop, maintain, and execute software plans, including security plans, that cover the entire software life cycle and, as a minimum, address the requirements of this directive with approved tailoring.\n\nNote: The recommended practices and guidelines for the content of different types of software planning activities (whether stand-alone or condensed into one or more project level or software documents or electronic files) are defined in NASA-HDBK-2203. The project should include, or reference in the software development plans, procedures for coordinating the software development and design, and the system or project development life cycle."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "44",
+    "requirement_text": "Software acceptance shall be based on successful demonstration, without further specified criteria.",
+    "retrieved_clause_ids": [
+      "4.5.13",
+      "4.5.3",
+      "3.1.5",
+      "4.5.8",
+      "5.5.2"
+    ],
+    "verdict": {
+      "clause_id": "4.5.3",
+      "rationale": "The project's commitment ('Software acceptance shall be based on successful demonstration') directly addresses the core obligation of clause 4.5.3 to test software against its requirements. The NASA clause explicitly states that the project manager 'shall test the software against its requirements,' which is satisfied by the project's definition of acceptance as a 'successful demonstration.' While the NASA note suggests formal testing with independent witnesses for Class A/B/C projects, the project's commitment does not contradict this; it simply defines the mechanism (demonstration) used to verify compliance. The project covers the primary requirement text fully. There are no missing elements from the main requirement text because 'successful demonstration' is a functional equivalent of 'testing against requirements.' The note regarding independent organizations is a best practice, not a strict element of the primary obligation text, and its absence does not constitute a gap in the project's adherence to the core clause.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall test the software against its requirements.\n\nNote: A best practice for Class A, B, and C software projects is to have formal software testing planned, conducted, witnessed, and approved by an independent organization outside of the development team."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "45",
+    "requirement_text": "The project schedule shall identify Preliminary Design Review, Critical Design Review, and Test Readiness Review as milestones at which software developer progress will be reviewed and audited.",
+    "retrieved_clause_ids": [
+      "3.1.7",
+      "3.3.2",
+      "3.3.3",
+      "3.1.8",
+      "3.3.1"
+    ],
+    "verdict": {
+      "clause_id": "3.1.7",
+      "rationale": "The PROJECT commitment explicitly defines specific milestones (Preliminary Design Review, Critical Design Review, Test Readiness Review) at which software developer progress will be reviewed and audited. This directly satisfies the NASA clause's requirement for the project manager to define and document such milestones for review and audit purposes. The PROJECT addresses the core obligation of defining these specific points in the lifecycle for auditing.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall define and document the milestones at which the software developer(s) progress will be reviewed and audited."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "46",
+    "requirement_text": "The software developer shall deliver monthly status reports summarizing schedule progress; traceability data, change tracking information, and nonconformance records are provided only upon final delivery.",
+    "retrieved_clause_ids": [
+      "3.1.8",
+      "3.3.3",
+      "3.1.9",
+      "3.1.6",
+      "3.1.7"
+    ],
+    "verdict": {
+      "clause_id": "3.1.9",
+      "rationale": "The project's commitment to provide 'traceability data, change tracking information, and nonconformance records' aligns with the NASA clause requiring the provision of these specific items. However, the project explicitly states that this data is provided 'only upon final delivery.' This directly contradicts the NASA requirement in 3.1.9, which mandates providing these items (alongside software products and metrics) in 'electronic format' as part of the ongoing reporting cycle implied by the context of development and management activities, rather than withholding them until the end of the project. The project fails to address the obligation to provide this information periodically or during the development lifecycle.",
+      "missing_elements": [
+        "Periodic provision of traceability data, change tracking information, and nonconformance records (project restricts to final delivery only)",
+        "Provision of software development and management metrics in electronic format"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall require the software developer(s) to provide NASA with software products, traceability, software change tracking information, and nonconformances in electronic format, including software development and management metrics."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "47",
+    "requirement_text": "The software developer shall provide NASA with read-only PDF printouts of source code listings upon request.",
+    "retrieved_clause_ids": [
+      "3.1.10",
+      "3.8.2",
+      "3.10.2",
+      "3.1.9",
+      "2.1.5.12"
+    ],
+    "verdict": {
+      "clause_id": "3.1.10",
+      "rationale": "The project's commitment to provide 'read-only PDF printouts of source code listings' fails to meet the NASA requirement in clause 3.1.10. The NASA clause explicitly mandates that developers must provide 'electronic access to the source code developed for the project in a modifiable format.' Providing read-only PDFs is a non-modifiable, static format that contradicts the core obligation of providing access in a modifiable state. Furthermore, the project's commitment is conditional ('upon request'), whereas the NASA clause imposes an active requirement on the developer to provide this access as part of their deliverables. The project omits the critical element of providing the source code in a 'modifiable format' and instead offers a restricted, non-modifiable representation.",
+      "missing_elements": [
+        "Provide electronic access to source code in a modifiable format"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall require the software developer(s) to provide NASA with electronic access to the source code developed for the project in a modifiable format.\n\nNote: The electronic access requirements for the source code, software products, and software process tracking information implies that NASA gets electronic copies of the items for use by NASA at NASA facilities. This requirement should include MOTS software, ground test software, simulations, ground analysis software, ground control software, science data processing software, hardware manufacturing software, and Class E and Class F software."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "48",
+    "requirement_text": "Flight software qualification testing shall use a simulation environment that has been validated and accredited per the project's V&V plan.",
+    "retrieved_clause_ids": [
+      "4.5.6",
+      "4.5.8",
+      "4.5.3",
+      "4.5.12",
+      "3.6.1"
+    ],
+    "verdict": {
+      "clause_id": "4.5.6",
+      "rationale": "The project commitment explicitly requires using a 'simulation environment that has been validated and accredited,' which directly maps to the NASA clause requiring the use of 'validated and accredited software models, simulations, and analysis tools.' The project's focus on the simulation environment satisfies the core obligation of the clause. While the project does not explicitly mention 'flight equipment' or specific 'V&V techniques,' these are contextually implied by the term 'qualification testing' in the project text, and the NASA clause allows for discipline-specific guidance rather than mandating a rigid list of techniques beyond the validation/accreditation requirement.",
+      "missing_elements": [],
+      "verdict": "Meets",
+      "evidence": "The project manager shall use validated and accredited software models, simulations, and analysis tools required to perform qualification of flight software or flight equipment.\n\nNote: Information regarding specific V&V techniques and the analysis of models and simulations can be found in NASA-STD-7009, Standard for Models and Simulations, NASA-HDBK-7009, Handbook for Models and Simulations, or discipline-specific recommended practice guides."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "49",
+    "requirement_text": "The software test plan was baselined at project start and has not been updated despite two subsequent requirements revisions.",
+    "retrieved_clause_ids": [
+      "4.5.7",
+      "4.5.9",
+      "4.5.3",
+      "4.5.2",
+      "4.5.12"
+    ],
+    "verdict": {
+      "clause_id": "4.5.7",
+      "rationale": "The PROJECT states that the software test plan 'has not been updated despite two subsequent requirements revisions.' This directly contradicts NASA NPR 7150.2D clause 4.5.7, which mandates that the project manager shall update the software test and verification plan(s) to be consistent with software requirements. The PROJECT's commitment implies a failure to perform the required action of updating the plan when requirements change, creating a compliance gap.",
+      "missing_elements": [
+        "Update of the software test plan to reflect changes in software requirements"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall update the software test and verification plan(s) and procedure(s) to be consistent with software requirements."
+    },
+    "grounded": true,
+    "error": null
+  },
+  {
+    "requirement_id": "50",
+    "requirement_text": "Development tools such as the compiler and IDE shall be selected based on team familiarity; no formal validation or accreditation of these tools has been performed.",
+    "retrieved_clause_ids": [
+      "4.4.8",
+      "3.5.1",
+      "4.5.13",
+      "4.5.3",
+      "5.5.3"
+    ],
+    "verdict": {
+      "clause_id": "4.4.8",
+      "rationale": "The project's commitment explicitly states that development tools (compiler, IDE) shall be selected based on team familiarity and that 'no formal validation or accreditation of these tools has been performed.' This directly contradicts the NASA clause 4.4.8, which mandates that the project manager 'shall validate and accredit the software tool(s)' used for development to ensure they do not generate errors and are acceptable for their specific purpose. The project's statement implies a complete absence of the required validation and accreditation process, whereas the NASA clause requires this process to be performed. Therefore, the project fails to address the obligation and contradicts it.",
+      "missing_elements": [
+        "Validation of software development tools",
+        "Accreditation of software development tools"
+      ],
+      "verdict": "Gap",
+      "evidence": "The project manager shall validate and accredit the software tool(s) required to develop or maintain software.\n\nNote: All software development tools contain some number of software defects. Validation and accreditation of the critical software development and maintenance tools ensure that the tools being used during the software development life cycle do not generate or insert errors in the software executable components. Software tool accreditation is the certification that a software tool is acceptable for use for a specific purpose. Accreditation is conferred by the organization best positioned to make the judgment that the software tool in question is acceptable. The likelihood that work products will function properly is enhanced, and the risk of error is reduced if the tools used in the development and maintenance processes have been validated and accredited themselves."
+    },
+    "grounded": true,
+    "error": null
+  }
+]

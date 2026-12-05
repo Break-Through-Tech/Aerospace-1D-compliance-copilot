@@ -1,0 +1,8 @@
+Evaluation mode: Agent (pipeline=agent)
+Generation settings: model=qwen3:4b, thinking=off, max_tokens=2048, temperature=0.0
+Internal assessment: thinking=off, max_tokens=600
+usage: benchmark.py [-h] [--model MODEL] [--pipeline {baseline,agent}]
+                    [--thinking | --no-thinking] [--max-tokens MAX_TOKENS]
+                    [--audit-max-tokens AUDIT_MAX_TOKENS] [--limit LIMIT]
+                    [--k K] [--cache CACHE] [--out OUT] [--request-cache]
+benchmark.py: error: Model 'qwen3:4b' cannot disable thinking for internal agent assessments

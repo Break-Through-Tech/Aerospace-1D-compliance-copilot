@@ -1,0 +1,40 @@
+# Agent evaluation
+
+Evaluated requirements: 50 | Model: qwen3:4b | Retrieval top-K: 5
+
+Pipeline: agent
+
+Failed audits: 23. Failed audits are INVALID predictions in the confusion matrix.
+
+## Metrics
+
+| Metric | Value |
+| --- | --- |
+| Verdict accuracy | 42.00% |
+| Macro F1 | 0.5143 |
+| Retrieval Hit@1 | 34.00% |
+| Retrieval Hit@5 | 56.00% |
+| Schema-valid rate (accepted verdicts / all requirements) | 54.00% |
+| Citation membership / accepted verdicts (n=27) | 100.00% |
+| Citation membership / all records (n=50) | 54.00% |
+| Cited gold clause / all records | 36.00% |
+
+## Per-class and detection scores
+
+| Class / detection | Precision | Recall | F1 |
+| --- | --- | --- | --- |
+| Meets | 0.8571 | 0.5455 | 0.6667 |
+| Partial | 0.6667 | 0.2857 | 0.4000 |
+| Gap | 0.7143 | 0.3571 | 0.4762 |
+| Gap detection | 0.7143 | 0.3571 | 0.4762 |
+| Noncompliance detection (Gap + Partial) | 1.0000 | 0.4643 | 0.6341 |
+
+## Confusion matrix (rows = human verdicts; columns = model verdicts)
+
+| Human / model | Meets | Partial | Gap | INVALID |
+| --- | --- | --- | --- | --- |
+| Meets | 12 | 0 | 0 | 10 |
+| Partial | 2 | 4 | 2 | 6 |
+| Gap | 0 | 2 | 5 | 7 |
+
+Citation groundedness measures only whether the cited clause ID belongs to the retrieved set. It does not measure evidence quality or establish overall compliance. The accepted-verdict denominator excludes failed audits (N/A if none are accepted); the all-record denominator includes failures as ungrounded. Schema-valid rate is the existing accepted-verdict rate, not a separate measurement of JSON/schema validity.

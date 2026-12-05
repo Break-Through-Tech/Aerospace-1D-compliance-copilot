@@ -1,0 +1,62 @@
+Evaluation mode: Agent (pipeline=agent)
+Generation settings: model=qwen3:4b, thinking=off, max_tokens=2048, temperature=0.0
+Internal assessment: thinking=off, max_tokens=600
+Model 'qwen3:4b' compatibility exception: requesting thinking off for internal agent assessments. Ollama reports that thinking cannot be disabled, so reasoning may appear in the response.
+Loading persistent Chroma index...
+Auditing 50 requirements...
+[1/50] 1: FAILED
+[2/50] 2: FAILED
+[3/50] 3: FAILED
+[4/50] 4: Meets
+[5/50] 5: Partial
+[6/50] 6: FAILED
+[7/50] 7: Meets
+[8/50] 8: Gap
+[9/50] 9: Meets
+[10/50] 10: Meets
+[11/50] 11: Meets
+[12/50] 12: Meets
+[13/50] 13: FAILED
+[14/50] 14: Meets
+[15/50] 15: Meets
+[16/50] 16: FAILED
+[17/50] 17: FAILED
+[18/50] 18: Partial
+[19/50] 19: FAILED
+[20/50] 20: Meets
+[21/50] 21: FAILED
+[22/50] 22: FAILED
+[23/50] 23: FAILED
+[24/50] 24: Meets
+[25/50] 25: Partial
+[26/50] 26: Meets
+[27/50] 27: FAILED
+[28/50] 28: FAILED
+[29/50] 29: FAILED
+[30/50] 30: Gap
+[31/50] 31: FAILED
+[32/50] 32: FAILED
+[33/50] 33: FAILED
+[34/50] 34: Partial
+[35/50] 35: Meets
+[36/50] 36: Meets
+[37/50] 37: FAILED
+[38/50] 38: Gap
+[39/50] 39: FAILED
+[40/50] 40: Partial
+[41/50] 41: FAILED
+[42/50] 42: Gap
+[43/50] 43: Partial
+[44/50] 44: FAILED
+[45/50] 45: Meets
+[46/50] 46: Gap
+[47/50] 47: Gap
+[48/50] 48: FAILED
+[49/50] 49: FAILED
+[50/50] 50: Gap
+
+Evaluated 50 requirements (k=5, model=qwen3:4b).
+Verdict accuracy: 42.00%; macro F1: 0.5143
+Retrieval Hit@1: 34.00%; Hit@5: 56.00%
+Schema valid: 54.00%; failed audits: 23
+Citation membership: 100.00% (27 valid verdicts); cited gold clause: 36.00%

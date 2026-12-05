@@ -1,0 +1,9 @@
+parameters:
+  model:
+  - qwen3:4b
+  pipeline:
+  - baseline
+  - agent
+fixed:
+  thinking: false
+  k: 5

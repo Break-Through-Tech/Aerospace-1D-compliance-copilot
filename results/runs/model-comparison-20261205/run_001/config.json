@@ -1,0 +1,15 @@
+{
+  "pipeline": "baseline",
+  "model": "qwen3:4b",
+  "thinking": false,
+  "max_tokens": 600,
+  "temperature": 0.0,
+  "k": 5,
+  "limit": null,
+  "embedding_model": "nomic-embed-text",
+  "benchmark_dataset": "/home/sokf/btt/Aerospace-1D-compliance-copilot/data/npr7150_ground_truth_benchmark.csv",
+  "vector_store_path": "/home/sokf/btt/Aerospace-1D-compliance-copilot/chroma_db",
+  "collection_name": "nasa_requirements",
+  "cache": null,
+  "request_cache": false
+}

@@ -76,11 +76,15 @@ python -m scripts.benchmark --model qwen3:4b --out results/runs/baseline-qwen3
 python -m scripts.benchmark --model qwen3.5:4b --out results/runs/baseline-qwen35
 ```
 
-Thinking is off by default. Use `--thinking` to enable it on supported models
-or `--no-thinking` to disable it. Baseline generation defaults to 600 tokens.
+The benchmark requests thinking off by default. Use `--thinking` to enable it
+on supported models or `--no-thinking` to request it off. Baseline generation
+defaults to 600 tokens.
 `--max-tokens` sets Ollama's `num_predict` limit for each generation call,
 including any thinking. Temperature defaults to 0. The benchmark checks the model's
 reported capabilities in Ollama at startup, including when resuming from cache.
+The `qwen3:4b` compatibility exception allows `think: false` requests when
+Ollama reports that the model only supports thinking on. The benchmark logs a
+warning because Qwen3 can still emit reasoning in the response.
 
 Set `AUDIT_MAX_TOKENS` to change the default for baseline runs and internal agent
 assessments. Set `AGENT_MAX_TOKENS` to change the default for agent orchestration.
@@ -146,18 +150,10 @@ including a resumed cached evaluation. Destinations under `results/october/` and
 Use a YAML preset to run every combination of the values under `parameters`.
 Each variable parameter takes a nonempty list. Put settings shared by every run
 under `fixed` as single values. Omitted settings use the benchmark CLI defaults.
-Save this example as `experiments/model_comparison.yaml`. It pairs two models
-with both pipelines for four runs over the full dataset. All four runs use
-`k: 5` with thinking disabled, and each pipeline uses its default token limits.
-
-```yaml
-parameters:
-  model: ["qwen3:4b", "qwen3.5:4b"]
-  pipeline: [baseline, agent]
-fixed:
-  thinking: false
-  k: 5
-```
+The included `experiments/model_comparison.yaml` pairs four models with both
+pipelines for eight runs over the full dataset. All runs use `k: 5`, request
+thinking off, and use each pipeline's default token limits. The saved comparison
+is in [summary.csv](results/runs/model-comparison-20261205/summary.csv).
 
 ```bash
 python -m scripts.benchmark_sweep \
@@ -203,8 +199,8 @@ execution. The benchmark checks model capabilities at the start of each run.
 `src/agent.py` uses LangChain `create_agent` with `retrieve_clause`,
 `check_requirement`, and `log_gap`. The selected model handles both orchestration
 and internal assessments. By default, orchestration uses a 2,048-token generation
-limit and internal assessments use 600 tokens. Thinking is off in both roles by
-default and remains off during internal assessments.
+limit and internal assessments use 600 tokens. Both roles request thinking off
+by default, and internal assessments always request it off.
 
 The model returns a clause ID, rationale, missing elements, and verdict. Python
 requires the ID to identify one retrieved clause and fills `evidence` with that

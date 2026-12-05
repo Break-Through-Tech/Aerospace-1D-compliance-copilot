@@ -1,0 +1,78 @@
+{
+  "n": 50,
+  "k": 5,
+  "retrieval": {
+    "hit_at_1": 0.62,
+    "hit_at_5": 0.98
+  },
+  "verdict_accuracy": 0.74,
+  "accuracy": 0.74,
+  "gap_detection": {
+    "precision": 0.6875,
+    "recall": 0.7857,
+    "f1": 0.7333,
+    "tp": 11,
+    "fp": 5,
+    "fn": 3
+  },
+  "noncompliance_detection_gap_or_partial": {
+    "precision": 0.913,
+    "recall": 0.75,
+    "f1": 0.8235,
+    "tp": 21,
+    "fp": 2,
+    "fn": 7
+  },
+  "per_class": {
+    "Meets": {
+      "precision": 0.7407,
+      "recall": 0.9091,
+      "f1": 0.8163,
+      "tp": 20,
+      "fp": 7,
+      "fn": 2
+    },
+    "Partial": {
+      "precision": 0.8571,
+      "recall": 0.4286,
+      "f1": 0.5714,
+      "tp": 6,
+      "fp": 1,
+      "fn": 8
+    },
+    "Gap": {
+      "precision": 0.6875,
+      "recall": 0.7857,
+      "f1": 0.7333,
+      "tp": 11,
+      "fp": 5,
+      "fn": 3
+    }
+  },
+  "macro_f1": 0.707,
+  "citation_groundedness": 1.0,
+  "citation_groundedness_n": 50,
+  "citation_groundedness_all_records": 1.0,
+  "cited_gold_clause_rate": 0.82,
+  "schema_valid_rate": 1.0,
+  "confusion_matrix": {
+    "Meets": {
+      "Meets": 20,
+      "Partial": 1,
+      "Gap": 1,
+      "INVALID": 0
+    },
+    "Partial": {
+      "Meets": 4,
+      "Partial": 6,
+      "Gap": 4,
+      "INVALID": 0
+    },
+    "Gap": {
+      "Meets": 3,
+      "Partial": 0,
+      "Gap": 11,
+      "INVALID": 0
+    }
+  }
+}

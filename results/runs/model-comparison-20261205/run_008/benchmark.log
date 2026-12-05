@@ -1,0 +1,61 @@
+Evaluation mode: Agent (pipeline=agent)
+Generation settings: model=gemma4:e4b, thinking=off, max_tokens=2048, temperature=0.0
+Internal assessment: thinking=off, max_tokens=600
+Loading persistent Chroma index...
+Auditing 50 requirements...
+[1/50] 1: Partial
+[2/50] 2: Partial
+[3/50] 3: Partial
+[4/50] 4: Meets
+[5/50] 5: Partial
+[6/50] 6: Meets
+[7/50] 7: Partial
+[8/50] 8: Partial
+[9/50] 9: Partial
+[10/50] 10: Partial
+[11/50] 11: Meets
+[12/50] 12: Meets
+[13/50] 13: Partial
+[14/50] 14: Meets
+[15/50] 15: Partial
+[16/50] 16: Partial
+[17/50] 17: Gap
+[18/50] 18: Partial
+[19/50] 19: Meets
+[20/50] 20: Partial
+[21/50] 21: Gap
+[22/50] 22: Partial
+[23/50] 23: Partial
+[24/50] 24: Meets
+[25/50] 25: Gap
+[26/50] 26: Partial
+[27/50] 27: Partial
+[28/50] 28: Partial
+[29/50] 29: Partial
+[30/50] 30: Partial
+[31/50] 31: Meets
+[32/50] 32: Gap
+[33/50] 33: Meets
+[34/50] 34: Partial
+[35/50] 35: Partial
+[36/50] 36: Meets
+[37/50] 37: Gap
+[38/50] 38: Gap
+[39/50] 39: Partial
+[40/50] 40: Partial
+[41/50] 41: Partial
+[42/50] 42: Partial
+[43/50] 43: Partial
+[44/50] 44: Partial
+[45/50] 45: Meets
+[46/50] 46: Partial
+[47/50] 47: Partial
+[48/50] 48: Meets
+[49/50] 49: Partial
+[50/50] 50: Gap
+
+Evaluated 50 requirements (k=5, model=gemma4:e4b).
+Verdict accuracy: 62.00%; macro F1: 0.6184
+Retrieval Hit@1: 62.00%; Hit@5: 98.00%
+Schema valid: 100.00%; failed audits: 0
+Citation membership: 100.00% (50 valid verdicts); cited gold clause: 86.00%

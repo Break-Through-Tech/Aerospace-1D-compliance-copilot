@@ -1,0 +1,29 @@
+{
+  "git_base_commit": "2313befb99c463b7abb18b6faf2093bd720c1779",
+  "benchmark_cli_sha256": "7cccdaebf2c38abab8be6f65e8a052c6101f1253d37d331d43a28dee519fea2d",
+  "benchmark_sha256": "74038bc4610fdaba35b538db62b506c7885f3a2e1c11234212d0aa458e7ba8e2",
+  "ollama_version": "0.40.2",
+  "models": {
+    "qwen3:4b": {
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "thinking": {
+        "values": [
+          true
+        ],
+        "default": true
+      }
+    },
+    "nomic-embed-text": {
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "capabilities": [
+        "embedding"
+      ],
+      "thinking": null
+    }
+  }
+}

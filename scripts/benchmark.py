@@ -49,7 +49,14 @@ def validate_model_capabilities(model, host, *, thinking, is_agent):
             raise ValueError(f"Model {model!r} does not support --thinking")
     if (is_agent or not thinking) and thinking_options is not None and False not in thinking_options:
         role = " for internal agent assessments" if is_agent else ""
-        raise ValueError(f"Model {model!r} cannot disable thinking{role}")
+        # Ollama accepts think=false for this tag, but it can still emit reasoning.
+        if model != "qwen3:4b" or thinking_options != [True]:
+            raise ValueError(f"Model {model!r} cannot disable thinking{role}")
+        print(
+            f"Model {model!r} compatibility exception: requesting thinking off{role}. "
+            "Ollama reports that thinking cannot be disabled, so reasoning may appear in the response.",
+            file=sys.stderr,
+        )
     if capabilities is None or (
         thinking_options is None and "thinking" in capabilities and (is_agent or not thinking)
     ):

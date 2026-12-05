@@ -414,6 +414,7 @@ def test_invalid_temperature_fails_at_startup(monkeypatch, value):
 @pytest.mark.parametrize("flags, metadata, message", [
     (["--thinking"], {"capabilities": ["completion"]}, "does not support --thinking"),
     (["--thinking"], {"thinking": {"values": [False]}}, "does not support --thinking"),
+    ([], {"thinking": {"values": [True]}}, "cannot disable thinking"),
     (["--no-thinking"], {"thinking": {"values": ["low", "high"]}}, "cannot disable thinking"),
     (["--pipeline", "agent", "--thinking"], {"thinking": {"values": ["low", "high"]}},
      "cannot disable thinking for internal agent assessments"),
@@ -437,6 +438,27 @@ def test_unsupported_model_capabilities_fail_before_clients_and_index(
     assert requests[0].url.path.endswith("/api/show")
     load.assert_not_called()
     create.assert_not_called()
+
+
+@pytest.mark.parametrize("thinking, is_agent", [(False, False), (False, True), (True, True)])
+def test_qwen3_thinking_exception_warns_and_allows_audits(capsys, model_metadata, thinking, is_agent):
+    _, response = model_metadata
+    response["thinking"] = {"values": [True]}
+    benchmark_cli.validate_model_capabilities("qwen3:4b", benchmark_cli.OLLAMA_HOST,
+                                              thinking=thinking, is_agent=is_agent)
+    warning = capsys.readouterr().err
+    assert "compatibility exception: requesting thinking off" in warning
+    assert ("for internal agent assessments" in warning) == is_agent
+    assert "reasoning may appear in the response" in warning
+
+
+def test_qwen3_thinking_exception_still_requires_agent_tools(model_metadata):
+    _, response = model_metadata
+    response["capabilities"] = ["completion", "thinking"]
+    response["thinking"] = {"values": [True]}
+    with pytest.raises(ValueError, match="does not support tool calling"):
+        benchmark_cli.validate_model_capabilities("qwen3:4b", benchmark_cli.OLLAMA_HOST,
+                                                  thinking=False, is_agent=True)
 
 
 def test_legacy_model_metadata_reports_unverified_thinking(capsys, model_metadata):

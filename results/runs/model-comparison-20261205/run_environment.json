@@ -1,0 +1,97 @@
+{
+  "benchmark_sha256": "74038bc4610fdaba35b538db62b506c7885f3a2e1c11234212d0aa458e7ba8e2",
+  "ollama_version": "0.40.2",
+  "models": {
+    "qwen3:4b": {
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "thinking": {
+        "values": [
+          true
+        ],
+        "default": true
+      }
+    },
+    "qwen3.5:4b": {
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ],
+      "thinking": {
+        "values": [
+          false,
+          true
+        ],
+        "default": true
+      }
+    },
+    "nemotron-3-nano:4b": {
+      "digest": "d94b6dfae26d340fd16599d8cd5301945bb42b6bd7a7c70f2078559562f60cbe",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "thinking": {
+        "values": [
+          false,
+          true
+        ],
+        "default": true
+      }
+    },
+    "gemma4:e4b": {
+      "digest": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+      "capabilities": [
+        "completion",
+        "vision",
+        "audio",
+        "tools",
+        "thinking"
+      ],
+      "thinking": {
+        "values": [
+          false,
+          true
+        ],
+        "default": true
+      }
+    },
+    "nomic-embed-text": {
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "capabilities": [
+        "embedding"
+      ],
+      "thinking": null
+    }
+  },
+  "run_sources": {
+    "run_001": "qwen3-rerun",
+    "run_002": "qwen3-rerun",
+    "run_003": "original-sweep",
+    "run_004": "original-sweep",
+    "run_005": "original-sweep",
+    "run_006": "original-sweep",
+    "run_007": "original-sweep",
+    "run_008": "original-sweep"
+  },
+  "sources": {
+    "original-sweep": {
+      "summary": "provenance/original-sweep/summary.csv",
+      "environment": "provenance/original-sweep/run_environment.json",
+      "preset": "sweep_config.yaml"
+    },
+    "qwen3-rerun": {
+      "summary": "provenance/qwen3-rerun/summary.csv",
+      "environment": "provenance/qwen3-rerun/run_environment.json",
+      "preset": "provenance/qwen3-rerun/sweep_config.yaml"
+    }
+  }
+}

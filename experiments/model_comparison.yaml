@@ -1,0 +1,14 @@
+parameters:
+  model:
+    - "qwen3:4b"
+    - "qwen3.5:4b"
+    - "nemotron-3-nano:4b"
+    - "gemma4:e4b"
+
+  pipeline:
+    - baseline
+    - agent
+
+fixed:
+  thinking: false
+  k: 5
