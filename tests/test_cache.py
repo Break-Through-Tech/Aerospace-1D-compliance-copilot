@@ -118,7 +118,10 @@ def test_configuration_changes_invalidate_cache(tmp_path, services, monkeypatch,
     k, text = 2, "First"
     if change in {"model", "temperature"}:
         settings = client.model_dump(mode="json")
-        settings[change] = "other-model" if change == "model" else 0.8
+        if change == "model":
+            settings["model"] = "other-model"
+        else:
+            settings["temperature"] = 0.8 if settings["temperature"] == 0 else 0
         client.model_dump.return_value = settings
     elif change == "embedding_model":
         store.embeddings = store.embeddings.model_copy(update={"model": "other-embedder"})

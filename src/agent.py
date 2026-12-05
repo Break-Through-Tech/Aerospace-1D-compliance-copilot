@@ -16,12 +16,9 @@ from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
 from src import rag
+from src.config import AGENT_MAX_TOKENS, DEFAULT_AGENT_K, MAX_RETRIEVAL_K
 from src.prompts import AGENT_INSTRUCTIONS
 from src.schemas import AgentResult, CheckArguments, RetrieveArguments, ToolArguments
-
-
-MAX_RETRIEVAL_K = 10
-AGENT_MAX_TOKENS = 2048
 
 
 @after_model
@@ -68,7 +65,7 @@ class AuditTools:
     """
 
     def __init__(self, requirement_id: str, requirement_text: str,
-                 vector_store: Chroma, client: ChatOllama, *, k: int = 5):
+                 vector_store: Chroma, client: ChatOllama, *, k: int = DEFAULT_AGENT_K):
         if type(k) is not int or not 1 <= k <= MAX_RETRIEVAL_K:
             raise ValueError(f"k must be an integer between 1 and {MAX_RETRIEVAL_K}")
         self._record = AgentResult(
@@ -153,7 +150,7 @@ def run_agent(
     vector_store: Chroma,
     *,
     client: ChatOllama | None = None,
-    k: int = 5,
+    k: int = DEFAULT_AGENT_K,
     max_steps: int = 8,
     verbose: bool = False,
     reasoning: bool | None = None,
@@ -165,14 +162,15 @@ def run_agent(
     calls are capped by max_steps. This bounds requests, not elapsed service time.
     Model-written final text is never parsed as an assessment. Inject a client
     for offline tests; otherwise use the canonical Ollama settings and model.
-    k fixes retrieval size for every search (1–10, default 5); the model chooses
-    query text and which retrieval to audit, but cannot change that size.
+    k fixes retrieval size for every search, up to MAX_RETRIEVAL_K. The default
+    is five or the configured cap if lower. The model chooses the query text
+    and which retrieval to audit.
     verbose enables LangChain graph debug output, including returned messages,
     reasoning metadata (when present), and tool activity. reasoning overrides
     Ollama thinking for agent turns only; None retains the client's setting.
     Audit settings are unchanged. These diagnostics do not change which verdict is accepted.
-    agent_num_predict defaults to 2048 for agent turns, using a shallow copy
-    that shares the existing transport. None preserves the audit client budget.
+    agent_num_predict defaults to AGENT_MAX_TOKENS for agent turns, using a shallow
+    copy that shares the existing transport. None preserves the audit client budget.
     """
     if not isinstance(requirement_id, str) or not requirement_id.strip():
         raise ValueError("requirement_id must be a nonempty string")

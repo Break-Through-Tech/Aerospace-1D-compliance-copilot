@@ -6,14 +6,17 @@ import sys
 from httpx import RequestError
 from ollama import Client, ResponseError
 
-from src.agent import AGENT_MAX_TOKENS, MAX_RETRIEVAL_K, run_agent
+from src.agent import run_agent
 from src.api_layer import RequestCache
 from src.cache import validate_cache_path
 from src.config import (
-    BENCHMARK_PATH, COLLECTION_NAME, EMBEDDING_MODEL, GENERATION_MODEL, OLLAMA_HOST, VECTOR_STORE_PATH,
+    AGENT_MAX_TOKENS, AUDIT_MAX_TOKENS, BENCHMARK_PATH, COLLECTION_NAME,
+    DEFAULT_AGENT_K, DEFAULT_RETRIEVAL_K, EMBEDDING_MODEL, GENERATION_MODEL,
+    GENERATION_TEMPERATURE, MAX_RETRIEVAL_K,
+    OLLAMA_HOST, VECTOR_STORE_PATH,
 )
 from src.evaluation import evaluate, load_benchmark
-from src.rag import AUDIT_MAX_TOKENS, GENERATION_TEMPERATURE, create_audit_client, run_audits
+from src.rag import create_audit_client, run_audits
 from src.reporting import save_results, validate_output_directory
 from src.vector_store import get_embeddings, load_vector_store
 
@@ -73,7 +76,10 @@ def main(argv=None):
         help=f"Agent assessment generation limit (default: {AUDIT_MAX_TOKENS})",
     )
     parser.add_argument("--limit", type=int, help="Evaluate only the first N benchmark requirements")
-    parser.add_argument("--k", type=int, default=5, help="Number of clauses to retrieve (default: 5)")
+    parser.add_argument(
+        "--k", type=int,
+        help=f"Number of clauses to retrieve (defaults: baseline {DEFAULT_RETRIEVAL_K}, agent {DEFAULT_AGENT_K})",
+    )
     parser.add_argument("--cache", help="JSONL cache path for resuming completed baseline audits")
     parser.add_argument("--out", help="Directory for evaluation artifacts (existing files are never overwritten)")
     parser.add_argument(
@@ -90,6 +96,8 @@ def main(argv=None):
         if value is not None and value < 1:
             parser.error(f"{flag} must be positive")
     is_agent = args.pipeline == "agent"
+    if args.k is None:
+        args.k = DEFAULT_AGENT_K if is_agent else DEFAULT_RETRIEVAL_K
     if is_agent and args.k > MAX_RETRIEVAL_K:
         parser.error(f"--pipeline agent requires --k between 1 and {MAX_RETRIEVAL_K}")
     if is_agent and args.cache is not None:

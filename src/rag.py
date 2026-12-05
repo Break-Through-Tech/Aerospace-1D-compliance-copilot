@@ -11,13 +11,10 @@ from langchain_ollama import ChatOllama
 from pydantic import ValidationError
 
 from src.api_layer import RequestCache
-from src.config import OLLAMA_HOST, GENERATION_MODEL
+from src.config import AUDIT_MAX_TOKENS, DEFAULT_RETRIEVAL_K, GENERATION_MODEL, GENERATION_TEMPERATURE, OLLAMA_HOST
 from src.prompts import SYSTEM_PROMPT, RETRY_FEEDBACK, build_user_prompt
 from src.schemas import AuditDecision, AuditRecord, AuditVerdict, Clause
 from src.cache import append_record, cache_key, client_settings, index_fingerprint, load_cache, successful
-
-AUDIT_MAX_TOKENS = 600
-GENERATION_TEMPERATURE = 0
 
 
 class CitationValidationError(ValueError):
@@ -42,7 +39,7 @@ def create_audit_client(
 
 
 def retrieve_clauses(
-    requirement_text: str, vector_store: Chroma, *, k: int = 5
+    requirement_text: str, vector_store: Chroma, *, k: int = DEFAULT_RETRIEVAL_K
 ) -> list[Clause]:
     """Retrieve clauses in Chroma's relevance order without generation.
 

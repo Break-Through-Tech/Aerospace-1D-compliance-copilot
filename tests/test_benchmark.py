@@ -98,8 +98,8 @@ def test_main_loads_resources_once_limits_work_and_evaluates(
     make_client.assert_called_once_with(
         model=rag.GENERATION_MODEL,
         base_url=rag.OLLAMA_HOST,
-        temperature=0,
-        num_predict=600,
+        temperature=app_config.GENERATION_TEMPERATURE,
+        num_predict=app_config.AUDIT_MAX_TOKENS,
         reasoning=False,
     )
     assert store.similarity_search.call_count == 2
@@ -110,7 +110,9 @@ def test_main_loads_resources_once_limits_work_and_evaluates(
     assert evaluate_records.call_args.kwargs == {"k": k}
     output = capsys.readouterr().out
     assert "Evaluation mode: Canonical RAG" in output
-    assert f"model={benchmark_cli.GENERATION_MODEL}, thinking=off, max_tokens=600, temperature=0" in output
+    assert (f"model={benchmark_cli.GENERATION_MODEL}, thinking=off, "
+            f"max_tokens={app_config.AUDIT_MAX_TOKENS}, "
+            f"temperature={app_config.GENERATION_TEMPERATURE}") in output
     assert "Evaluated 2 requirements" in output
     assert "Verdict accuracy: 100.00%" in output
     if use_reporting:
@@ -124,7 +126,8 @@ def test_main_loads_resources_once_limits_work_and_evaluates(
         assert f"Model: {benchmark_cli.GENERATION_MODEL}" in report
         assert json.loads((tmp_path / "run" / "config.json").read_text()) == {
             "pipeline": "baseline", "model": benchmark_cli.GENERATION_MODEL, "thinking": False,
-            "max_tokens": 600, "temperature": 0, "k": k, "limit": 2,
+            "max_tokens": app_config.AUDIT_MAX_TOKENS, "temperature": app_config.GENERATION_TEMPERATURE,
+            "k": k, "limit": 2,
             "embedding_model": benchmark_cli.EMBEDDING_MODEL, "benchmark_dataset": str(benchmark_path),
             "vector_store_path": str(benchmark_cli.VECTOR_STORE_PATH),
             "collection_name": benchmark_cli.COLLECTION_NAME,
@@ -149,7 +152,7 @@ def test_main_loads_resources_once_limits_work_and_evaluates(
 
 
 @pytest.mark.parametrize("limit", [None, 2])
-@pytest.mark.parametrize("k", [None, 3])
+@pytest.mark.parametrize("k", [None, 1])
 @pytest.mark.parametrize("override", [False, True])
 def test_agent_mode_reuses_services_isolates_runs_and_reports_failures(
     monkeypatch, tmp_path, capsys, clause_data, decision_data, model_metadata, limit, k, override,
@@ -233,10 +236,10 @@ def test_agent_mode_reuses_services_isolates_runs_and_reports_failures(
     benchmark_cli.main(args)
 
     selected = benchmark.head(limit) if limit else benchmark
-    configured_k = k or 5
+    configured_k = k or app_config.DEFAULT_AGENT_K
     model = "agent-override" if override else benchmark_cli.GENERATION_MODEL
-    agent_tokens = 4096 if override else 2048
-    audit_tokens = 1024 if override else 600
+    agent_tokens = 4096 if override else app_config.AGENT_MAX_TOKENS
+    audit_tokens = 1024 if override else app_config.AUDIT_MAX_TOKENS
     load_store.assert_called_once()
     make_client.assert_called_once_with(
         model=model, host=benchmark_cli.OLLAMA_HOST, reasoning=False, num_predict=audit_tokens,
@@ -292,7 +295,8 @@ def test_agent_mode_reuses_services_isolates_runs_and_reports_failures(
     assert "Failed audits: 1" in report
     assert json.loads((out / "config.json").read_text()) == {
         "pipeline": "agent", "model": model, "thinking": override, "max_tokens": agent_tokens,
-        "audit_thinking": False, "audit_max_tokens": audit_tokens, "temperature": 0,
+        "audit_thinking": False, "audit_max_tokens": audit_tokens,
+        "temperature": app_config.GENERATION_TEMPERATURE,
         "k": configured_k, "limit": limit, "embedding_model": benchmark_cli.EMBEDDING_MODEL,
         "benchmark_dataset": str(benchmark_path), "vector_store_path": str(benchmark_cli.VECTOR_STORE_PATH),
         "collection_name": benchmark_cli.COLLECTION_NAME,
@@ -320,12 +324,14 @@ def test_baseline_overrides_use_distinct_cache_entries(
     monkeypatch.setattr(rag.ChatOllama, "with_structured_output", Mock(return_value=Mock(invoke=invoke)))
     environment_before = dict(os.environ)
     args = ["--cache", str(tmp_path / "cache.jsonl"), "--request-cache"]
+    max_tokens = app_config.AUDIT_MAX_TOKENS + 1
+    override = ["--model", "override", "--thinking", "--max-tokens", str(max_tokens)]
     runs = [
         [],
         ["--model", "override"],
         ["--model", "override", "--thinking"],
-        ["--model", "override", "--thinking", "--max-tokens", "900"],
-        ["--model", "override", "--thinking", "--max-tokens", "900"],
+        override,
+        override,
         ["--model", "override", "--thinking", "--no-thinking"],
     ]
     for index, flags in enumerate(runs):
@@ -341,7 +347,7 @@ def test_baseline_overrides_use_distinct_cache_entries(
     config = json.loads((tmp_path / "run-3" / "config.json").read_text())
     assert config == json.loads((tmp_path / "run-4" / "config.json").read_text())
     assert (config["model"], config["thinking"], config["max_tokens"], config["request_cache"]) == (
-        "override", True, 900, True,
+        "override", True, max_tokens, True,
     )
     assert "Model: override" in (tmp_path / "run-3" / "report.md").read_text()
 
@@ -360,6 +366,49 @@ def test_config_reads_dotenv_without_setting_environment_variables(monkeypatch):
     assert dict(os.environ) == environment_before
     monkeypatch.setenv("GENERATION_MODEL", "shell-model")
     assert runpy.run_path(app_config.__file__)["GENERATION_MODEL"] == "shell-model"
+
+
+def test_benchmark_settings_use_shell_then_dotenv_then_defaults(monkeypatch):
+    file_values = {}
+    monkeypatch.setattr(dotenv, "dotenv_values", Mock(return_value=file_values))
+    for key in ("VECTOR_STORE_PATH", "OLLAMA_HOST", "EMBEDDING_MODEL", "COLLECTION_NAME"):
+        monkeypatch.setenv(key, str(getattr(app_config, key)))
+    names = ("AGENT_MAX_TOKENS", "AUDIT_MAX_TOKENS", "MAX_RETRIEVAL_K", "GENERATION_TEMPERATURE")
+    for name in names:
+        monkeypatch.delenv(name, raising=False)
+
+    def settings():
+        config = runpy.run_path(app_config.__file__)
+        assert config["DEFAULT_RETRIEVAL_K"] == 5
+        assert config["DEFAULT_AGENT_K"] == min(5, config["MAX_RETRIEVAL_K"])
+        return tuple(config[name] for name in names)
+
+    assert settings() == (2048, 600, 10, 0)
+    file_values.update(
+        AGENT_MAX_TOKENS="3072", AUDIT_MAX_TOKENS="800", MAX_RETRIEVAL_K="8", GENERATION_TEMPERATURE="0.2",
+    )
+    assert settings() == (3072, 800, 8, 0.2)
+    monkeypatch.setenv("AGENT_MAX_TOKENS", "4096")
+    monkeypatch.setenv("MAX_RETRIEVAL_K", "3")
+    monkeypatch.setenv("GENERATION_TEMPERATURE", "0.4")
+    assert settings() == (4096, 800, 3, 0.4)
+    monkeypatch.setenv("AUDIT_MAX_TOKENS", "1024")
+    assert settings() == (4096, 1024, 3, 0.4)
+
+
+@pytest.mark.parametrize("name", ["AGENT_MAX_TOKENS", "AUDIT_MAX_TOKENS", "MAX_RETRIEVAL_K"])
+@pytest.mark.parametrize("value", ["", "0", "-1", "1.5"])
+def test_invalid_positive_integer_settings_fail_at_startup(monkeypatch, name, value):
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValueError, match=f"^{name} must be a positive integer$"):
+        runpy.run_path(app_config.__file__)
+
+
+@pytest.mark.parametrize("value", ["", "-0.1", "nan", "inf"])
+def test_invalid_temperature_fails_at_startup(monkeypatch, value):
+    monkeypatch.setenv("GENERATION_TEMPERATURE", value)
+    with pytest.raises(ValueError, match="^GENERATION_TEMPERATURE must be a finite nonnegative number$"):
+        runpy.run_path(app_config.__file__)
 
 
 @pytest.mark.parametrize("flags, metadata, message", [
@@ -419,7 +468,8 @@ def test_ollama_service_failure_stops_evaluation(monkeypatch, tmp_path, failure)
     (["--audit-max-tokens", "600"], "--audit-max-tokens requires --pipeline agent"),
     (["--pipeline", "agent", "--cache", "cache.jsonl"], "agent caching is not supported"),
     (["--pipeline", "agent", "--request-cache"], "cannot be combined with --request-cache"),
-    (["--pipeline", "agent", "--k", "11"], "--pipeline agent requires --k between 1 and 10"),
+    (["--pipeline", "agent", "--k", str(app_config.MAX_RETRIEVAL_K + 1)],
+     f"--pipeline agent requires --k between 1 and {app_config.MAX_RETRIEVAL_K}"),
     (["--pipeline", "agent", "--k", "0"], "--k must be positive"),
     (["--pipeline", "agent", "--limit", "0"], "--limit must be positive"),
 ])

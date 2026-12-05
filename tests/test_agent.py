@@ -12,6 +12,7 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import ValidationError
 
 from src import agent, rag
+from src.config import DEFAULT_AGENT_K
 from src.schemas import AuditDecision
 
 
@@ -77,7 +78,7 @@ def test_tools_use_canonical_pipeline_and_original_requirement(setup):
     store, client = setup
     session = agent.AuditTools("r1", "Original requirement", store, client)
     result = assess(session)
-    store.similarity_search.assert_called_once_with("focused search", k=5)
+    store.similarity_search.assert_called_once_with("focused search", k=DEFAULT_AGENT_K)
     client.with_structured_output.assert_called_once_with(AuditDecision, method="json_schema")
     prompt = client.with_structured_output.return_value.invoke.call_args.args[0][1]["content"]
     assert "Original requirement" in prompt
@@ -280,7 +281,7 @@ def test_verbose_displays_returned_thinking_messages_and_tools(setup, capsys, re
         "check_requirement", "ToolMessage", "Finished",
     ):
         assert expected in output
-    settings = {"num_predict": 2048}
+    settings = {"num_predict": agent.AGENT_MAX_TOKENS}
     if reasoning is not None:
         settings["reasoning"] = reasoning
     client.model_copy.assert_called_once_with(update=settings)
@@ -341,6 +342,7 @@ def test_real_chatollama_client_works_with_create_agent_and_isolated_settings(
     advertised = []
 
     def generate(client, messages, stop=None, **kwargs):
+        assert client.temperature == rag.GENERATION_TEMPERATURE
         settings.append((client.model, client.reasoning, client.num_predict, "format" in kwargs))
         advertised.append([tool["function"]["name"] for tool in kwargs.get("tools", [])])
         message = (
@@ -357,10 +359,10 @@ def test_real_chatollama_client_works_with_create_agent_and_isolated_settings(
     )
     assert result.error is None and result.verdict.model_dump(exclude={"evidence"}) == decision_data
     agent_model = client.model
-    agent_settings = (agent_model, override, 2048 if override else 600, False)
+    agent_settings = (agent_model, override, 2048 if override else rag.AUDIT_MAX_TOKENS, False)
     assert settings == [agent_settings, agent_settings,
-                        (client.model, False, 600, True), agent_settings]
-    assert client.reasoning is False and client.num_predict == 600
+                        (client.model, False, rag.AUDIT_MAX_TOKENS, True), agent_settings]
+    assert client.reasoning is False and client.num_predict == rag.AUDIT_MAX_TOKENS
     all_tools = ["retrieve_clause", "check_requirement", "log_gap"]
     assert advertised == [all_tools, all_tools, [], all_tools]
 
@@ -534,7 +536,7 @@ def test_runtime_state_is_fresh_for_every_requirement(setup):
     assert len(histories[0]) == 2
 
 
-@pytest.mark.parametrize("k", [1, 3, 10])
+@pytest.mark.parametrize("k", sorted({1, min(3, agent.MAX_RETRIEVAL_K), agent.MAX_RETRIEVAL_K}))
 def test_configured_k_applies_to_reformulated_searches_and_chosen_retrieval(setup, clause_data, k):
     store, client = setup
     store.similarity_search.side_effect = [
@@ -558,14 +560,15 @@ def test_configured_k_applies_to_reformulated_searches_and_chosen_retrieval(setu
     assert "focused reformulation" not in prompt
 
 
-@pytest.mark.parametrize("k", [0, 11, True, "3", None, 1.5])
+@pytest.mark.parametrize("k", [0, agent.MAX_RETRIEVAL_K + 1, True, "3", None, 1.5])
 def test_invalid_k_fails_before_client_creation_or_model_work(setup, monkeypatch, k):
     store, client = setup
     create_client = Mock()
     monkeypatch.setattr(rag, "create_audit_client", create_client)
-    with pytest.raises(ValueError, match="k must be an integer between 1 and 10"):
+    message = f"k must be an integer between 1 and {agent.MAX_RETRIEVAL_K}"
+    with pytest.raises(ValueError, match=message):
         agent.run_agent("r1", "Original", store, k=k)
-    with pytest.raises(ValueError, match="k must be an integer between 1 and 10"):
+    with pytest.raises(ValueError, match=message):
         agent.AuditTools("r1", "Original", store, client, k=k)
     create_client.assert_not_called()
     client.bind_tools.assert_not_called()

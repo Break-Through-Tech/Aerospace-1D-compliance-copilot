@@ -57,7 +57,8 @@ def test_audit_client_keeps_model_configurable_and_uses_ollama_context_default()
     client = rag.create_audit_client(model="custom-model")
     assert client.model == "custom-model"
     assert client.num_ctx is None
-    assert client.num_predict == 600
+    assert client.num_predict == rag.AUDIT_MAX_TOKENS
+    assert client.temperature == rag.GENERATION_TEMPERATURE
 
 
 def test_audit_creates_default_client_with_requested_model(monkeypatch, clause_data, decision_data):

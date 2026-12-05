@@ -78,8 +78,15 @@ python -m scripts.benchmark --model qwen3.5:4b --out results/runs/baseline-qwen3
 Thinking is off by default. Use `--thinking` to enable it on supported models
 or `--no-thinking` to disable it. Baseline generation defaults to 600 tokens.
 `--max-tokens` sets Ollama's `num_predict` limit for each generation call,
-including any thinking. Temperature stays at 0. The benchmark checks the model's
+including any thinking. Temperature defaults to 0. The benchmark checks the model's
 reported capabilities in Ollama at startup, including when resuming from cache.
+
+Set `AUDIT_MAX_TOKENS` to change the default for baseline runs and internal agent
+assessments. Set `AGENT_MAX_TOKENS` to change the default for agent orchestration.
+Both settings must be positive integers. The benchmark uses explicit token flags
+first, then shell environment values, then `.env` values, then the built-in defaults.
+`GENERATION_TEMPERATURE` sets the temperature for baseline generation, agent
+orchestration, and internal assessments. It must be finite and nonnegative.
 
 See the [NASA corpus repair](docs/nasa-corpus-repair.md) for source provenance,
 recovery, and audit limits, and [WSL/Ollama troubleshooting](docs/nasa-corpus-repair.md#wslollama-memory-troubleshooting)
@@ -163,7 +170,9 @@ with configurable limits and optional LangChain debug output. It starts with fiv
 requirements; set `limit=None` for the full benchmark. Model inputs include only
 requirement IDs/text, not benchmark labels or expected answers. Failed audits count
 as `INVALID`; reports preserve errors and finding IDs. The agent accepts `--k`
-values from 1 through 10. Baseline runs support `--cache` and `--request-cache`.
+from 1 through `MAX_RETRIEVAL_K` (default 10). When `--k` is omitted, the agent
+retrieves up to five clauses, bounded by that cap. Baseline runs support
+`--cache` and `--request-cache`.
 
 The source-evidence experiment selected for integration completed **50/50 audits
 with zero tool errors**, matching **37/50 verdicts (74%)**. Five requirements were

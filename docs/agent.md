@@ -28,14 +28,16 @@ else:
     print("Finding:", result.finding_id)
 ```
 
-The configured client uses temperature 0, thinking off, and a 600-token audit
-budget. Agent turns use a shallow client copy with a 2,048-token output budget;
-the original audit client is unchanged. Pass `client=...` to inject one shared
+The configured client uses `GENERATION_TEMPERATURE` (default 0) and thinking off.
+Internal assessments use `AUDIT_MAX_TOKENS` (default 600). Agent turns use a shallow client copy with
+`AGENT_MAX_TOKENS` (default 2,048). Pass `client=...` to inject one shared
 client, or override the agent budget with `agent_num_predict=...`. Passing `None`
 preserves the injected client's budget. `reasoning=True` enables thinking only
 for agent turns; omit it to retain the shared client's default of `False`.
 
-`k` fixes retrieval size for every search in a run (default 5, allowed 1–10).
+`k` fixes retrieval size for every search in a run. It must be between 1 and
+`MAX_RETRIEVAL_K` (default 10). If omitted, it defaults to five or the cap
+if the cap is lower.
 The model can reformulate its query and choose a stored retrieval, but cannot
 supply a different retrieval size or replacement source records.
 
@@ -118,8 +120,9 @@ python -m scripts.benchmark --pipeline agent --limit 5 --k 3 --out results/runs/
 ```
 
 Use `--model` to select the model for both roles. The orchestration calls use
-`--thinking` or `--no-thinking` and `--max-tokens` (default 2,048). Internal
-assessments use `--audit-max-tokens` (default 600) with thinking disabled.
+`--thinking` or `--no-thinking` and `--max-tokens`. Internal assessments use
+`--audit-max-tokens` with thinking disabled. The token flags override the configured
+defaults for that benchmark run.
 
 [Notebook 05](../notebooks/05_agent_evaluation_benchmark.ipynb) uses this same
 runtime, starts with five requirements, and keeps its execution results in memory.

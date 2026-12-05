@@ -128,7 +128,7 @@ def test_real_agent_and_structured_parser_use_resolved_evidence(
     def generate(client, messages, stop=None, **kwargs):
         if "format" in kwargs:
             formats.append(kwargs["format"])
-            assert client.num_predict == 600 and client.reasoning is False
+            assert client.num_predict == rag.AUDIT_MAX_TOKENS and client.reasoning is False
             message = AIMessage(content=output.model_dump_json())
         else:
             assert client.num_predict == 2048 and client.reasoning is False
