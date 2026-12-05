@@ -1,6 +1,8 @@
 """Evaluate canonical RAG or the agent using the existing Chroma index and Ollama."""
 
 import argparse
+from os.path import abspath
+from pathlib import Path
 import sys
 
 from httpx import RequestError
@@ -13,12 +15,20 @@ from src.config import (
     AGENT_MAX_TOKENS, AUDIT_MAX_TOKENS, BENCHMARK_PATH, COLLECTION_NAME,
     DEFAULT_AGENT_K, DEFAULT_RETRIEVAL_K, EMBEDDING_MODEL, GENERATION_MODEL,
     GENERATION_TEMPERATURE, MAX_RETRIEVAL_K,
-    OLLAMA_HOST, VECTOR_STORE_PATH,
+    OLLAMA_HOST, PROJECT_ROOT, VECTOR_STORE_PATH,
 )
 from src.evaluation import evaluate, load_benchmark
 from src.rag import create_audit_client, run_audits
 from src.reporting import save_results, validate_output_directory
 from src.vector_store import get_embeddings, load_vector_store
+
+
+def display_path(path: str | Path) -> str:
+    """Display paths inside the checkout starting at the repository folder."""
+    absolute = Path(abspath(path))
+    if absolute.is_relative_to(PROJECT_ROOT):
+        return str(Path(PROJECT_ROOT.name) / absolute.relative_to(PROJECT_ROOT))
+    return str(path)
 
 
 def validate_model_capabilities(model, host, *, thinking, is_agent):
@@ -131,14 +141,15 @@ def resolve_config(args):
         "k": k,
         "limit": args.limit,
         "embedding_model": EMBEDDING_MODEL,
-        "benchmark_dataset": str(BENCHMARK_PATH),
-        "vector_store_path": str(VECTOR_STORE_PATH),
+        "benchmark_dataset": display_path(BENCHMARK_PATH),
+        "vector_store_path": display_path(VECTOR_STORE_PATH),
         "collection_name": COLLECTION_NAME,
     }
     if is_agent:
         config.update(audit_thinking=False, audit_max_tokens=args.audit_max_tokens or AUDIT_MAX_TOKENS)
     else:
-        config.update(cache=args.cache, request_cache=args.request_cache)
+        cache = display_path(args.cache) if args.cache is not None else None
+        config.update(cache=cache, request_cache=args.request_cache)
     return config
 
 
@@ -215,7 +226,7 @@ def main(argv=None):
         out = save_results(
             args.out, records, rows, metrics, matrix, model=args.model, mode=args.pipeline, config=config,
         )
-        print(f"Saved evaluation results to {out}")
+        print(f"Saved evaluation results to {display_path(out)}")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from unittest.mock import Mock, call
 import copy
 import json
 import os
+from pathlib import Path
 import runpy
 
 import dotenv
@@ -129,7 +130,7 @@ def test_main_loads_resources_once_limits_work_and_evaluates(
             "max_tokens": app_config.AUDIT_MAX_TOKENS, "temperature": app_config.GENERATION_TEMPERATURE,
             "k": k, "limit": 2,
             "embedding_model": benchmark_cli.EMBEDDING_MODEL, "benchmark_dataset": str(benchmark_path),
-            "vector_store_path": str(benchmark_cli.VECTOR_STORE_PATH),
+            "vector_store_path": benchmark_cli.display_path(benchmark_cli.VECTOR_STORE_PATH),
             "collection_name": benchmark_cli.COLLECTION_NAME,
             "cache": str(tmp_path / "cache.jsonl") if use_cache else None, "request_cache": False,
         }
@@ -298,9 +299,27 @@ def test_agent_mode_reuses_services_isolates_runs_and_reports_failures(
         "audit_thinking": False, "audit_max_tokens": audit_tokens,
         "temperature": app_config.GENERATION_TEMPERATURE,
         "k": configured_k, "limit": limit, "embedding_model": benchmark_cli.EMBEDDING_MODEL,
-        "benchmark_dataset": str(benchmark_path), "vector_store_path": str(benchmark_cli.VECTOR_STORE_PATH),
+        "benchmark_dataset": str(benchmark_path),
+        "vector_store_path": benchmark_cli.display_path(benchmark_cli.VECTOR_STORE_PATH),
         "collection_name": benchmark_cli.COLLECTION_NAME,
     }
+
+
+def test_benchmark_paths_start_at_the_checkout_in_report_settings(monkeypatch, tmp_path):
+    project = tmp_path / "Aerospace-1D-compliance-copilot"
+    project.mkdir()
+    monkeypatch.chdir(project)
+    monkeypatch.setattr(benchmark_cli, "PROJECT_ROOT", project)
+    monkeypatch.setattr(benchmark_cli, "BENCHMARK_PATH", project / "data" / "benchmark.csv")
+    monkeypatch.setattr(benchmark_cli, "VECTOR_STORE_PATH", project / "chroma_db")
+    args = benchmark_cli.create_parser().parse_args(["--model", "qwen3:4b", "--cache", "cache.jsonl"])
+    config = benchmark_cli.resolve_config(args)
+
+    assert config["benchmark_dataset"] == str(Path(project.name) / "data" / "benchmark.csv")
+    assert config["vector_store_path"] == str(Path(project.name) / "chroma_db")
+    assert config["cache"] == str(Path(project.name) / "cache.jsonl")
+    sibling = tmp_path / f"{project.name}-other" / "index"
+    assert benchmark_cli.display_path(sibling) == str(sibling)
 
 
 def test_baseline_overrides_use_distinct_cache_entries(

@@ -7,8 +7,8 @@
   "k": 5,
   "limit": null,
   "embedding_model": "nomic-embed-text",
-  "benchmark_dataset": "/home/sokf/btt/Aerospace-1D-compliance-copilot/data/npr7150_ground_truth_benchmark.csv",
-  "vector_store_path": "/home/sokf/btt/Aerospace-1D-compliance-copilot/chroma_db",
+  "benchmark_dataset": "Aerospace-1D-compliance-copilot/data/npr7150_ground_truth_benchmark.csv",
+  "vector_store_path": "Aerospace-1D-compliance-copilot/chroma_db",
   "collection_name": "nasa_requirements",
   "audit_thinking": false,
   "audit_max_tokens": 600

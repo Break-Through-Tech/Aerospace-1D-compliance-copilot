@@ -199,7 +199,7 @@ def main(argv=None):
         runs = plan_runs(parameters, fixed, out, source_path)
         if args.dry_run:
             for run_dir, _, config in runs:
-                print(f"{run_dir}: {json.dumps(config, ensure_ascii=False)}")
+                print(f"{benchmark.display_path(run_dir)}: {json.dumps(config, ensure_ascii=False)}")
             return 0
 
         ensure_models_available(runs, pull_missing=args.pull_missing)
@@ -227,7 +227,8 @@ def main(argv=None):
     except (OSError, ValueError, yaml.YAMLError) as exc:
         parser.error(str(exc))
 
-    print(f"{len(runs) - failures}/{len(runs)} benchmark runs succeeded. Summary: {out / 'summary.csv'}")
+    summary_path = benchmark.display_path(out / "summary.csv")
+    print(f"{len(runs) - failures}/{len(runs)} benchmark runs succeeded. Summary: {summary_path}")
     return 1 if failures else 0
 
 
