@@ -10,6 +10,7 @@ structured verdicts (`Meets`, `Partial`, `Gap`), and benchmark evaluation.
 | `src/` | Canonical RAG: preprocessing, persistent Chroma retrieval, Ollama audits, schemas, and evaluation |
 | `scripts/setup.sh` | Create/reuse the virtual environment, install Python dependencies, and install missing Ollama/system prerequisites |
 | `scripts/build_index.py`, `scripts/benchmark.py` | Canonical index building and benchmark evaluation |
+| `scripts/benchmark_sweep.py` | Sequential benchmark grid search from YAML presets |
 | `notebooks/01_preprocessing.ipynb`, `02_vector_indexing.ipynb`, `03_retrieval.ipynb` | Canonical exploration notebooks |
 | `notebooks/04_evaluation_benchmark.ipynb`, `05_agent_evaluation_benchmark.ipynb` | RAG and agent benchmark walkthroughs |
 | `colab/` | Preserved October baseline: modules, local scripts, and Colab notebook |
@@ -139,6 +140,63 @@ all-record denominators. Without `--out`, evaluation keeps its terminal-only out
 Existing artifact files are never overwritten: choose a new run name for each report,
 including a resumed cached evaluation. Destinations under `results/october/` and
 `data/` are protected, and report files cannot collide with the cache path.
+
+### Benchmark grid search
+
+Use a YAML preset to run every combination of the values under `parameters`.
+Each variable parameter takes a nonempty list. Put settings shared by every run
+under `fixed` as single values. Omitted settings use the benchmark CLI defaults.
+Save this example as `experiments/model_comparison.yaml`. It pairs two models
+with both pipelines for four runs over the full dataset. All four runs use
+`k: 5` with thinking disabled, and each pipeline uses its default token limits.
+
+```yaml
+parameters:
+  model: ["qwen3:4b", "qwen3.5:4b"]
+  pipeline: [baseline, agent]
+fixed:
+  thinking: false
+  k: 5
+```
+
+```bash
+python -m scripts.benchmark_sweep \
+    --config experiments/model_comparison.yaml \
+    --out results/model_comparison \
+    --dry-run
+
+python -m scripts.benchmark_sweep \
+    --config experiments/model_comparison.yaml \
+    --out results/model_comparison
+```
+
+Add `--pull-missing` to download any missing models on the server configured by
+`OLLAMA_HOST`. The sweep checks each required generation model and the configured
+embedding model before creating results or launching any benchmarks. Without
+`--pull-missing`, it reports missing models and exits. A failed download also
+stops the sweep before benchmarking.
+
+From the repository root, choose a new output directory for each sweep.
+`--dry-run` prints the resolved settings and destination for each combination
+without creating files or contacting Ollama, even with `--pull-missing`. Use the
+benchmark option names without the leading `--` in YAML, such as `max_tokens`
+or `max-tokens`. Options
+must use their YAML types, for example `thinking: false` and `limit: 5`.
+Every combination must satisfy the benchmark's pipeline rules. For example,
+`audit_max_tokens` requires `pipeline: agent`. If you enable the baseline
+JSONL `cache`, use a path outside the sweep output and separate from the preset.
+Runs that explicitly use the same cache path can reuse compatible audits.
+
+Execution saves the original preset as `sweep_config.yaml` and runs the
+benchmark sequentially. Each `run_001/`, `run_002/`, and subsequent directory
+holds the benchmark's evaluation artifacts and a `benchmark.log` with its
+terminal output. `summary.csv` has one row per attempted run with resolved
+settings, wall-clock duration, status, exit code, and evaluation metrics when
+available. The `hit_at_k` column uses that row's `k`, and `metrics_json` keeps
+the complete metrics object. A failed benchmark or missing result is recorded
+and the sweep continues. The sweep exits with status 1 if any run failed.
+Ollama, installed models, and the configured Chroma index are required for
+execution. The benchmark checks model capabilities at the start of each run.
 
 ## Compliance agent
 

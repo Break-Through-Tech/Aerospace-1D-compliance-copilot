@@ -56,8 +56,8 @@ def validate_model_capabilities(model, host, *, thinking, is_agent):
         print(f"Ollama did not report enough model metadata to verify all settings for {model!r}.", file=sys.stderr)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def create_parser(*, exit_on_error=True):
+    parser = argparse.ArgumentParser(description=__doc__, exit_on_error=exit_on_error)
     parser.add_argument("--model", default=GENERATION_MODEL, help="Generation model (default: GENERATION_MODEL)")
     parser.add_argument(
         "--pipeline", choices=("baseline", "agent"), default="baseline",
@@ -86,44 +86,42 @@ def main(argv=None):
         "--request-cache", action="store_true",
         help="Reuse identical validated baseline requests within this run",
     )
-    args = parser.parse_args(argv)
+    return parser
+
+
+def resolve_config(args):
+    """Validate benchmark options and resolve defaults without loading evaluation resources."""
     if not args.model or not args.model.strip():
-        parser.error("Specify a model with --model or GENERATION_MODEL")
+        raise ValueError("Specify a model with --model or GENERATION_MODEL")
     for flag, value in (
         ("--limit", args.limit), ("--k", args.k),
         ("--max-tokens", args.max_tokens), ("--audit-max-tokens", args.audit_max_tokens),
     ):
         if value is not None and value < 1:
-            parser.error(f"{flag} must be positive")
+            raise ValueError(f"{flag} must be positive")
     is_agent = args.pipeline == "agent"
-    if args.k is None:
-        args.k = DEFAULT_AGENT_K if is_agent else DEFAULT_RETRIEVAL_K
-    if is_agent and args.k > MAX_RETRIEVAL_K:
-        parser.error(f"--pipeline agent requires --k between 1 and {MAX_RETRIEVAL_K}")
+    k = args.k if args.k is not None else (DEFAULT_AGENT_K if is_agent else DEFAULT_RETRIEVAL_K)
+    if is_agent and k > MAX_RETRIEVAL_K:
+        raise ValueError(f"--pipeline agent requires --k between 1 and {MAX_RETRIEVAL_K}")
     if is_agent and args.cache is not None:
-        parser.error("--pipeline agent cannot be combined with --cache; agent caching is not supported")
+        raise ValueError("--pipeline agent cannot be combined with --cache; agent caching is not supported")
     if is_agent and args.request_cache:
-        parser.error("--pipeline agent cannot be combined with --request-cache; agent caching is not supported")
+        raise ValueError("--pipeline agent cannot be combined with --request-cache; agent caching is not supported")
     if not is_agent and args.audit_max_tokens is not None:
-        parser.error("--audit-max-tokens requires --pipeline agent")
-    try:
-        if args.cache is not None:
-            validate_cache_path(args.cache)
-        if args.out is not None:
-            validate_output_directory(args.out, input_paths=[args.cache] if args.cache else [])
-    except ValueError as exc:
-        parser.error(str(exc))
+        raise ValueError("--audit-max-tokens requires --pipeline agent")
+    if args.cache is not None:
+        validate_cache_path(args.cache)
+    if args.out is not None:
+        validate_output_directory(args.out, input_paths=[args.cache] if args.cache else [])
 
     max_tokens = args.max_tokens or (AGENT_MAX_TOKENS if is_agent else AUDIT_MAX_TOKENS)
-    audit_max_tokens = (args.audit_max_tokens or AUDIT_MAX_TOKENS) if is_agent else max_tokens
-    audit_thinking = not is_agent and args.thinking
     config = {
         "pipeline": args.pipeline,
         "model": args.model,
         "thinking": args.thinking,
         "max_tokens": max_tokens,
         "temperature": GENERATION_TEMPERATURE,
-        "k": args.k,
+        "k": k,
         "limit": args.limit,
         "embedding_model": EMBEDDING_MODEL,
         "benchmark_dataset": str(BENCHMARK_PATH),
@@ -131,9 +129,25 @@ def main(argv=None):
         "collection_name": COLLECTION_NAME,
     }
     if is_agent:
-        config.update(audit_thinking=audit_thinking, audit_max_tokens=audit_max_tokens)
+        config.update(audit_thinking=False, audit_max_tokens=args.audit_max_tokens or AUDIT_MAX_TOKENS)
     else:
         config.update(cache=args.cache, request_cache=args.request_cache)
+    return config
+
+
+def main(argv=None):
+    parser = create_parser()
+    args = parser.parse_args(argv)
+    try:
+        config = resolve_config(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    is_agent = args.pipeline == "agent"
+    k = config["k"]
+    max_tokens = config["max_tokens"]
+    audit_max_tokens = config["audit_max_tokens"] if is_agent else max_tokens
+    audit_thinking = config["audit_thinking"] if is_agent else args.thinking
 
     benchmark, requirements = load_benchmark(BENCHMARK_PATH)
     if args.limit is not None:
@@ -163,7 +177,7 @@ def main(argv=None):
             records = []
             for index, (requirement_id, requirement_text) in enumerate(requirements, 1):
                 record = run_agent(
-                    requirement_id, requirement_text, vector_store, client=client, k=args.k,
+                    requirement_id, requirement_text, vector_store, client=client, k=k,
                     reasoning=args.thinking, agent_num_predict=max_tokens,
                 )
                 records.append(record)
@@ -172,17 +186,17 @@ def main(argv=None):
         else:
             request_cache = RequestCache() if args.request_cache else None
             options = {"request_cache": request_cache} if request_cache is not None else {}
-            records = run_audits(requirements, vector_store, client, k=args.k, cache_path=args.cache, **options)
+            records = run_audits(requirements, vector_store, client, k=k, cache_path=args.cache, **options)
             if request_cache is not None:
                 print("Request cache:", request_cache.summary())
     except (ConnectionError, RequestError, ResponseError) as exc:
         raise SystemExit(f"Evaluation stopped: Ollama service failure: {exc}") from exc
 
-    rows, metrics, matrix = evaluate(benchmark, records, k=args.k)
-    print(f"\nEvaluated {metrics['n']} requirements (k={args.k}, model={args.model}).")
+    rows, metrics, matrix = evaluate(benchmark, records, k=k)
+    print(f"\nEvaluated {metrics['n']} requirements (k={k}, model={args.model}).")
     print(f"Verdict accuracy: {metrics['verdict_accuracy']:.2%}; macro F1: {metrics['macro_f1']:.4f}")
     print(f"Retrieval Hit@1: {metrics['retrieval']['hit_at_1']:.2%}; "
-          f"Hit@{args.k}: {metrics['retrieval'][f'hit_at_{args.k}']:.2%}")
+          f"Hit@{k}: {metrics['retrieval'][f'hit_at_{k}']:.2%}")
     print(f"Schema valid: {metrics['schema_valid_rate']:.2%}; "
           f"failed audits: {sum(record.verdict is None for record in records)}")
     membership = metrics["citation_groundedness"]

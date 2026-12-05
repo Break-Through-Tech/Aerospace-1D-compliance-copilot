@@ -8,6 +8,7 @@ pytest
 pydantic
 python-dotenv
 ollama
+PyYAML
 
 # Used directly by the existing src/ollama_server.py helper
 requests
