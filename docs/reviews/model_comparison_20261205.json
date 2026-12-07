@@ -1,0 +1,113 @@
+{
+  "review_type": "AI-assisted qualitative desk review; domain adjudication pending",
+  "source_sha256": {
+    "benchmark": "898910a0d6f224b960da9f9bac3bfdb351153eb8a9c431208617268d747c1f40",
+    "corpus": "48cd6e25faeefe0051d236372809aaf9eddd0c64b7e629235bb388461c01f938",
+    "run_001/predictions": "37bbdaf1b68935be57c30c5db3228d0d153b3595c60cf0d02e601c2c994c19f0",
+    "run_001/config": "19c9ae34c14f10211fb90a1f8b1ce0db9c49514601be059ad5f9aaa56a449987",
+    "run_001/audits": "13c938edea75922dc0880ca2de16ee0e260506c762b9090c5012f653d4bc93bf",
+    "run_002/predictions": "8458b0278801474984016ca3be57444c67ecbe70573e6a734b963860e26dd8b0",
+    "run_002/config": "c1f2596a2cb68090cd523af29aed1c8d7ee8434a1bbeb79ec87851e4ba67a1a5",
+    "run_002/audits": "2399ce1cd0c98625f974a9b0a79bfc9caff89a43ba02d148382bac155b77dce2",
+    "run_003/predictions": "0c5c6cf6f54fe5aef2581bfe084b60b45e9c55596a378796f15529afc6f7557f",
+    "run_003/config": "1902daa8678311e64913d59d40c89c8e8ca5b44be6330a47c67ba76c08a4f41f",
+    "run_003/audits": "dc25adb5105a1e05e75fc18a707f84996fd4277452bd5d164344471ebf58d075",
+    "run_004/predictions": "4c88afd85b5440095fb7799e0367cd86995483060e0f54d070a6369fd81c5106",
+    "run_004/config": "d9fc4110627cbd895b92abe3e30fa652b376740627da0d505cbd56227c4fa0f8",
+    "run_004/audits": "e5d7d716f4314dd5b8d2ca5fc5df3c63dd6814a927ce26e759d02837e7a613d2",
+    "run_005/predictions": "c8bd9b614800eca5271618506160c739ed73a332952c6d3c8a66ef35d77f1bfb",
+    "run_005/config": "27b678199134e13b45fc87d8668540a012c452094966cffdea8954e34a812f59",
+    "run_005/audits": "f5f5c5fb22bb25c044eb12b22820aff3cb5a6a5b8c64456be478e1f278fd158f",
+    "run_006/predictions": "7a14bda2468ab047465792a9c7cbeddb8d440b027d1c0fe9a1450ba171ccb0a1",
+    "run_006/config": "b8d781658079af6b19a7c855c5d40f8491be0a10f52125f3889e1201ef63ac6c",
+    "run_006/audits": "4289d0272e51fec3b4b006b555ece05ab71fdd5c72b562fa4705bd7d0800981b",
+    "run_007/predictions": "dacb355b3a4541f1c06f87b742a81ff8645f71c38a7e72817bffcfcb2dce1b5f",
+    "run_007/config": "dec30de243c098b702a2afd2ee1b8dbcfd2808ec3360c938c205a3d10b23f07b",
+    "run_007/audits": "8c57df184264c17d4ead9a9e21ef9f8a49551200f8952aaa8f484e1c952524ce",
+    "run_008/predictions": "0e875a9863d5c2d016cc3cc3cc75bd37d2fb322bf7db6d2ae65bb906241f78c7",
+    "run_008/config": "a989f0394f27c982c8c562e1d5ef79fc1f1450eb4f0a93dd1ca09c8bf912aba2",
+    "run_008/audits": "fad3d15fb6588d1b864dcf4878f01b67d01fc098f9bb2ca23d4ff0ff7fe39793"
+  },
+  "cases": [
+    {
+      "run": "run_001",
+      "requirement_id": "2",
+      "review_tags": "compound_obligation;false_approval",
+      "observation": "The reference clause 4.1.3 was retrieved and cited, but the judge approved a requirement covering only top-level systems engineering inputs. The saved rationale calls that the core obligation while the clause also names safety/reliability analyses and hardware specifications. The human rationale identifies those omissions.",
+      "hypothesis": "The judge appears to accept one matching element as sufficient coverage of a compound obligation. Retrieval and citation membership succeeded in this case.",
+      "improvement": "Test a clause-element checklist requiring a requirement-text support span for each mandatory element before allowing Meets. Evaluate on unseen compound-obligation examples."
+    },
+    {
+      "run": "run_002",
+      "requirement_id": "1",
+      "review_tags": "agent_completion_failure;unavailable_intermediate_trace",
+      "observation": "The Agent saved no verdict, no retrieval IDs, and the error 'Agent finished without a validated assessment'. The benchmark says Meets; this is an INVALID workflow outcome, not evidence of an incorrect accepted compliance judgment.",
+      "hypothesis": "The saved record indicates missing validated completion. It does not reveal whether tools ran internally or why the model stopped, so a retrieval or reasoning root cause cannot be established.",
+      "improvement": "Persist tool-call and validation events with stage-specific status, and test that the agent cannot finish before a validated assessment exists. Keep INVALID in all-record evaluation."
+    },
+    {
+      "run": "run_002",
+      "requirement_id": "16",
+      "review_tags": "agent_output_budget;invalid_output",
+      "observation": "The saved error explicitly says agent generation reached its output-token limit, and no accepted verdict remains. The human label is Partial. This contributes to four such failures in this Agent run.",
+      "hypothesis": "The reported generation limit interrupted completion. The artifact does not prove that merely increasing tokens would produce a correct or fully logged assessment.",
+      "improvement": "Inspect stage-level generation usage and compare bounded concise tool instructions versus a larger budget on a held-out set, measuring completion rate, accuracy, latency, and cost together."
+    },
+    {
+      "run": "run_003",
+      "requirement_id": "1",
+      "review_tags": "note_applicability;unsupported_missing_element;false_rejection",
+      "observation": "The model returns Partial while the benchmark says Meets. It lists COTS capture as missing although the requirement explicitly mentions COTS, and treats validation details from the source Note as mandatory omissions. The source evidence itself matches the supplied corpus.",
+      "hypothesis": "The saved rationale mixes obligation scope, source-note guidance, and missed explicit wording. Some applicability judgments require domain review rather than automatically treating every listed component category as applicable.",
+      "improvement": "Separate normative text from notes in context, verify every claimed omission against the requirement, and ask a domain reviewer to adjudicate applicability before adjusting labels or prompts."
+    },
+    {
+      "run": "run_003",
+      "requirement_id": "13",
+      "review_tags": "clause_selection;unsupported_inference;false_approval",
+      "observation": "The model cites 4.5.8 rather than the retrieved reference 4.5.3 and approves 'system-level tests'. Its rationale claims that phrase inherently implies testing on target hardware or a high-fidelity environment, which the requirement does not state. The benchmark instead requires testing tied to software requirements.",
+      "hypothesis": "Selecting a nearby testing clause and inferring an unstated environment appears to make a vague requirement look sufficient. Valid source text and grounded citation do not establish compliance.",
+      "improvement": "Evaluate reranking by obligation/action and require explicit support for environment and verification criteria. Review clause choice separately from verdict correctness."
+    },
+    {
+      "run": "run_004",
+      "requirement_id": "20",
+      "review_tags": "reference_retrieval_miss;topic_substitution;false_approval",
+      "observation": "The reference clause 4.5.13 is absent from the Agent's saved retrieved set. The judge cites defect-management clause 5.5.3 and approves checksum validation of uplinked command tables. The rationale maps a validation step to reported-nonconformance assessments even though these describe different obligations.",
+      "hypothesis": "A missing intended clause plus broad spacecraft/validation topic association appears to have redirected the assessment. The same benchmark item is misclassified across all eight saved runs; these are repeated observations, not independent failures.",
+      "improvement": "Inspect query and ranked candidates for command tables and acceptance testing; compare semantic retrieval with hybrid lexical retrieval/reranking. Review the full clause before changing the benchmark."
+    },
+    {
+      "run": "run_004",
+      "requirement_id": "23",
+      "review_tags": "clause_selection;severity_disagreement",
+      "observation": "Although risk-mitigation clause 3.11.3 is retrieved first, the Agent assessment selects cybersecurity-assessment clause 3.11.2 and returns Gap. The benchmark uses Partial because ground-system risk documentation is present but flight-system coverage is omitted.",
+      "hypothesis": "The selected clause changes the obligation from documenting risks/mitigations to performing an assessment, so the severity difference is confounded by clause choice.",
+      "improvement": "Use contrastive examples distinguishing risk documentation from cybersecurity assessment. Score intended-clause selection and verdict calibration separately before attributing an improvement to orchestration."
+    },
+    {
+      "run": "run_004",
+      "requirement_id": "39",
+      "review_tags": "paraphrase_rigidity;false_rejection;label_adjudication",
+      "observation": "The model cites the reference risk-management clause but returns Partial because the exact action 'analyze' is not explicit. The benchmark accepts monthly risk-board review and mitigation tracking as sufficient. The model acknowledges that review implies some analysis, then still lists analysis as missing.",
+      "hypothesis": "The model and benchmark apply different thresholds for implied coverage and acceptable paraphrases. This is a rubric/applicability question, not a citation-provenance failure.",
+      "improvement": "Have domain reviewers define when review implies analysis and document borderline examples. Evaluate semantic equivalence rather than requiring exact verbs, while retaining checks for genuine missing obligations."
+    },
+    {
+      "run": "run_006",
+      "requirement_id": "27",
+      "review_tags": "agent_logging_failure;invalid_output",
+      "observation": "The Agent returns no accepted verdict and reports 'Agent finished without logging the required gap finding'. Four records in this run have that message. Retrieval IDs include the reference clause, but no intermediate assessment is retained in the final artifact.",
+      "hypothesis": "The saved error identifies a workflow completion/logging problem. Without the intermediate assessment, the correctness of the discarded decision cannot be evaluated.",
+      "improvement": "Persist validated assessments separately from workflow status and test logging completion/idempotency. Continue counting unfinished workflows as INVALID while allowing stage-level diagnosis."
+    },
+    {
+      "run": "run_007",
+      "requirement_id": "30",
+      "review_tags": "severity_calibration;label_adjudication",
+      "observation": "The model correctly cites the reference clause and explicitly identifies both the 80 percent versus 100 percent coverage difference and statement coverage versus MC/DC. It returns Partial while the benchmark says Gap. This is not failure to notice the missing threshold or metric.",
+      "hypothesis": "The model and human labels use different severity boundaries for an explicitly weaker commitment. The saved reasoning supports a calibration disagreement rather than a retrieval or evidence failure.",
+      "improvement": "Define whether materially weaker mandatory thresholds are Gap or Partial using independently reviewed examples. Preserve the original label and record adjudication instead of silently relabeling the case."
+    }
+  ]
+}
