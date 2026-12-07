@@ -1,5 +1,9 @@
 # Aerospace 1D Compliance Copilot
 
+For offline review of saved Baseline and Agent mistakes, see the
+[qualitative error-analysis workflow](docs/error-analysis.md). It produces a
+review queue, paired comparison, and report without rerunning models.
+
 Compare software requirements with NASA NPR 7150.2D clauses using retrieval,
 structured verdicts (`Meets`, `Partial`, `Gap`), and benchmark evaluation.
 
