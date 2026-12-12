@@ -9,12 +9,13 @@ requires-python = ">=3.10"
 dynamic = ["dependencies"]
 
 [tool.setuptools.packages.find]
-include = ["src", "src.*", "colab", "colab.*"]
+include = ["src", "src.*", "colab", "colab.*", "api"]
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 
 [project.optional-dependencies]
+frontend = ["fastapi>=0.100", "uvicorn[standard]"]
 october = ["numpy", "pandas", "pydantic>=2,<3", "ollama>=0.6.2", "scikit-learn", "tabulate"]
 sbert = ["sentence-transformers"]
 claude = ["anthropic"]

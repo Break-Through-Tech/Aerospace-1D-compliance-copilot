@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #f8fafc;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background: #0f172a; }
+}
+
+button, textarea, select, input { font-family: inherit; }

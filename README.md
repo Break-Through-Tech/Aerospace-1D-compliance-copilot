@@ -11,6 +11,7 @@ structured verdicts (`Meets`, `Partial`, `Gap`), and benchmark evaluation.
 
 | Path | Purpose |
 | --- | --- |
+| `frontend/`, `api/` | [React dashboard and local FastAPI service](frontend/README.md) |
 | `src/` | Canonical RAG: preprocessing, persistent Chroma retrieval, Ollama audits, schemas, and evaluation |
 | `scripts/setup.sh` | Create/reuse the virtual environment, install Python dependencies, and install missing Ollama/system prerequisites |
 | `scripts/build_index.py`, `scripts/benchmark.py` | Canonical index building and benchmark evaluation |
