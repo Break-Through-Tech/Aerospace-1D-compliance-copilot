@@ -1,319 +1,443 @@
-# Aerospace 1D Compliance Copilot
+# Aerospace Compliance Copilot | Break Through Tech AI Studio
 
-For offline review of saved Baseline and Agent mistakes, see the
-[qualitative error-analysis workflow](docs/error-analysis.md). It produces a
-review queue, paired comparison, and report without rerunning models.
+An AI-powered compliance assistant that evaluates software requirements against NASA NPR 7150.2D Software Engineering Requirements using Retrieval-Augmented Generation (RAG) and tool-calling LLM agents.
 
-Compare software requirements with NASA NPR 7150.2D clauses using retrieval,
-structured verdicts (`Meets`, `Partial`, `Gap`), and benchmark evaluation.
+Developed as part of the Fall 2026 Break Through Tech AI Studio program.
 
-## Repository layout
+## Table of Contents
 
-| Path | Purpose |
-| --- | --- |
-| `src/` | Canonical RAG: preprocessing, persistent Chroma retrieval, Ollama audits, schemas, and evaluation |
-| `scripts/setup.sh` | Create/reuse the virtual environment, install Python dependencies, and install missing Ollama/system prerequisites |
-| `scripts/build_index.py`, `scripts/benchmark.py` | Canonical index building and benchmark evaluation |
-| `scripts/benchmark_sweep.py` | Sequential benchmark grid search from YAML presets |
-| `notebooks/01_preprocessing.ipynb`, `02_vector_indexing.ipynb`, `03_retrieval.ipynb` | Canonical exploration notebooks |
-| `notebooks/04_evaluation_benchmark.ipynb`, `05_agent_evaluation_benchmark.ipynb` | RAG and agent benchmark walkthroughs |
-| `colab/` | Preserved October baseline: modules, local scripts, and Colab notebook |
-| `data/` | Shared source documents, clause corpus, and ground-truth benchmark |
-| `results/october/` | Published October artifacts; preserved unchanged |
-| `tests/` | Canonical and October offline checks |
+- [Team Members](#team-members)
+- [Project Highlights](#project-highlights)
+- [Project Overview](#project-overview)
+- [Data Exploration and Preprocessing](#data-exploration-and-preprocessing)
+- [Model Development](#model-development)
+- [Results and Key Findings](#results-and-key-findings)
+- [Discussion and Reflection](#discussion-and-reflection)
+- [Repository Structure](#repository-structure)
+- [Setup and Installation](#setup-and-installation)
+- [Next Steps](#next-steps)
+- [License](#license)
+- [Acknowledgments](#acknowledgments)
 
-## Canonical Chroma workflow
+## Team Members
 
-Use Python 3.10 or newer on Linux/WSL and run the existing setup script from the
-repository root:
+| Name | GitHub | Contributions |
+|---|---|---|
+| Aaliyan Qureshi | [@Thatswassup](https://github.com/Thatswassup) | Benchmark development, structured RAG implementation, citation validation, baseline modularization, and caching |
+| Alison Lau | [@alisonlau10](https://github.com/alisonlau10) | Performance evaluation, agent tool design, and qualitative error analysis |
+| Aylin Lopez | [@aylin0614](https://github.com/aylin0614) | Data collection, audit output formatting, React interface prototyping, and requirement submission design |
+| Fristine Sok | [@okfrisbee](https://github.com/okfrisbee) | Data preprocessing, corpus repair, vector indexing, RAG architecture, agent integration, baseline modularization, and model benchmarking |
+| Venya Tiwari | [@venyatwi0914](https://github.com/venyatwi0914) | Baseline RAG development, data documentation, API batching and rate limiting, React dashboard, FastAPI integration, and benchmark visualization |
+
+**Challenge Advisor:** Beth Parnell
+
+## Project Highlights
+
+- Developed and evaluated two compliance auditing architectures: a conventional RAG pipeline and a LangChain-based tool-calling agent.
+- Restored missing source content in 62 of 130 NASA engineering clauses, improving the completeness of the retrieval corpus.
+- Improved verdict classification accuracy from 36% to 74% through iterative RAG development and prompt engineering, achieving a peak benchmark accuracy of 78% across eight model-pipeline configurations.
+- Achieved 98% retrieval Hit@5 and completed all 50 benchmark audits using the Qwen3.5-based agent with source-grounded evidence.
+- Conducted comparative and qualitative error analysis across 400 audit records, verifying source-text consistency in all 372 accepted assessments.
+
+## Project Overview
+
+Software engineering in safety-critical and regulated industries requires rigorous compliance reviews against established engineering standards. These reviews are often manual, time-consuming, and dependent on specialized domain expertise.
+
+The Compliance Copilot investigates how large language models can automate first-pass compliance reviews by retrieving relevant regulatory clauses, evaluating software requirements, identifying missing obligations, and generating structured audit findings supported by authoritative source evidence.
+
+The system assigns one of three verdicts:
+
+| Verdict | Description |
+|---|---|
+| `Meets` | Satisfies the applicable obligations of the selected clause. |
+| `Partial` | Satisfies some, but not all, applicable obligations. |
+| `Gap` | Substantially fails to address the applicable obligations. |
+
+### Business Relevance
+
+Automating initial compliance reviews could reduce engineering review workloads, identify deficiencies earlier in development, and improve consistency and traceability across audits.
+
+Although NASA software engineering requirements serve as our initial use case, the architecture could be adapted to other regulated industries and engineering standards. The system is intended to assist human reviewers rather than replace formal compliance assessments.
+
+## Data Exploration and Preprocessing
+
+### Datasets
+
+| Dataset | Source | Size |
+|---|---|---|
+| NASA NPR 7150.2D | Official NASA Software Engineering Requirements | 89-page document; 130 extracted SWE records |
+| Ground-Truth Benchmark | Team-generated synthetic software requirements | 50 human-labeled requirements |
+
+The NASA corpus contains structured regulatory clauses with SWE identifiers, clause identifiers, requirement text, and associated metadata.
+
+The benchmark contains software requirements with corresponding reference clauses, compliance labels, and human-written rationales. Reference labels and expected answers are withheld from the model during inference.
+
+### Exploratory Data Analysis
+
+#### Figure 1. Benchmark Verdict Distribution
+
+```mermaid
+pie showData
+    title Ground-Truth Verdict Distribution (n = 50)
+    "Meets (44%)" : 22
+    "Partial (28%)" : 14
+    "Gap (28%)" : 14
+```
+
+**Insight:** Although Meets is the largest individual class, 56% of requirements contain some degree of noncompliance. Consequently, accuracy alone is insufficient for evaluating performance; per-class recall, macro F1, and noncompliance detection are also important.
+
+#### Figure 2. NASA Corpus Completeness
+
+```mermaid
+pie showData
+    title NASA Corpus Repair (n = 130)
+    "Records requiring repair (47.7%)" : 62
+    "Unchanged records (52.3%)" : 68
+```
+
+**Insight:** Nearly half of the original extracted records were missing source content. Even when retrieval identified the correct clause, incomplete text could prevent the model from evaluating all relevant obligations.
+
+### Data Preprocessing
+
+The original NASA extraction omitted enumerated obligations, nested lists, supporting conditions, explanatory notes, and table content.
+
+We reviewed and repaired 62 affected records against the official NASA document while preserving original clause identifiers, SWE identifiers, and record ordering. The corrected corpus was converted into one document per SWE record and embedded into a persistent vector database.
+
+Benchmark labels remained unchanged during corpus repair.
+
+**Resources:** [Official NASA Standard](https://swehb.nasa.gov/spaces/SITE/pages/123601159/NPR%2B7150.2D) | [Dataset Documentation](data/README.md) | [Corpus Repair](docs/nasa-corpus-repair.md)
+
+## Model Development
+
+We implemented two architectures that share the same regulatory corpus, retrieval components, audit schemas, and evaluation framework.
+
+Both approaches use pretrained language models without additional weight training or fine-tuning. Development instead focused on retrieval quality, prompt engineering, structured output validation, and agent orchestration.
+
+### Baseline RAG Pipeline
+
+```mermaid
+flowchart TD
+    A[Software Requirement] --> B[Query Embedding]
+    B --> C[ChromaDB Retrieval]
+    D[NASA Engineering Clauses] --> E[Document Embeddings]
+    E --> C
+    C --> F[Top-K Relevant Clauses]
+    F --> G[LLM Compliance Assessment]
+    G --> H[Schema and Citation Validation]
+    H --> I[Structured Audit Result]
+```
+
+The baseline retrieves relevant NASA clauses through semantic similarity search and provides them to a language model for compliance assessment. The generated judgment is validated against a structured schema, and evidence is copied directly from the selected source clause.
+
+This fixed execution sequence provides a consistent foundation for evaluating retrieval and classification performance.
+
+### Tool-Calling Compliance Agent
+
+```mermaid
+flowchart TD
+    A[Software Requirement] --> B[LangChain Agent]
+    B --> C[retrieve_clause]
+    C --> D[ChromaDB]
+    D --> B
+    B --> E[check_requirement]
+    E --> F[Canonical RAG Assessment]
+    F --> B
+    B --> G{Compliance Verdict}
+    G -->|Meets| I[Validated Audit Result]
+    G -->|Partial or Gap| H[log_gap]
+    H --> I
+```
+
+The agent extends the baseline by allowing the language model to dynamically orchestrate three tools:
+
+| Tool | Purpose |
+|---|---|
+| `retrieve_clause` | Searches for relevant NASA engineering clauses. |
+| `check_requirement` | Evaluates the requirement against retrieved clauses. |
+| `log_gap` | Records validated Partial or Gap findings. |
+
+Each requirement receives an independent audit session. Tool arguments, retrieval identifiers, citations, and execution limits are validated to prevent incomplete or unsupported results from being accepted.
+
+See the [agent documentation](docs/agent.md) for additional implementation details.
+
+### Technology Selection
+
+| Technology | Justification |
+|---|---|
+| Python | Supports modular development and machine learning workflows. |
+| ChromaDB | Provides persistent vector storage and semantic retrieval. |
+| Nomic Embed Text | Generates vector representations of regulatory clauses and software requirements. |
+| Ollama | Enables local inference and comparison of pretrained language models. |
+| LangChain | Manages agent orchestration and tool execution. |
+| Pydantic | Enforces structured audit outputs and tool argument validation. |
+| Pandas | Supports dataset manipulation and benchmark analysis. |
+| FAISS | Supports vector retrieval in the preserved October baseline. |
+
+### Prompt Engineering and Reliability
+
+Early experiments demonstrated that retrieving the correct clause did not necessarily produce a correct compliance verdict.
+
+We redesigned the audit prompt to evaluate regulatory obligations before assigning a verdict. Additional improvements included rationale-first structured outputs, explicit identification of missing elements, citation validation, programmatic source-evidence extraction, controlled retries, and agent execution safeguards.
+
+## Results and Key Findings
+
+### Evaluation Methodology
+
+Both architectures were evaluated on the same 50-requirement benchmark using:
+
+- **Verdict accuracy and macro F1:** Classification performance across the three compliance classes.
+- **Retrieval Hit@1 and Hit@5:** Whether the expected clause appears among the retrieved results.
+- **Cited gold clause rate:** Frequency with which the cited clause matches the benchmark reference clause.
+- **Gap precision and recall:** Ability to identify requirements labeled `Gap`.
+- **Noncompliance precision and recall:** Ability to identify requirements labeled `Partial` or `Gap`.
+- **Schema validity and citation groundedness:** Structural validity and citation membership within retrieved source documents.
+
+Failed audits are recorded as `INVALID` and count against overall performance.
+
+### Development Progression
+
+| Experiment | Verdict Accuracy |
+|---|---:|
+| Early RAG experiment | 36% |
+| October published RAG baseline | 62% |
+| November optimized RAG | 74% |
+| December Qwen3.5 agent | 74% |
+| December best-performing RAG configuration | **78%** |
+
+These results represent different development stages and configurations rather than a controlled ablation study.
+
+### Final Model Comparison
+
+Four locally hosted language models were evaluated across both architectures. All configurations used the corrected corpus, `nomic-embed-text`, top-k retrieval of five, temperature zero, and thinking mode disabled.
+
+Both architectures used a 600-token assessment generation budget, while the agent used an additional 2,048-token generation budget per orchestration turn. These differences in generation settings should be considered when interpreting performance and runtime comparisons.
+
+| Model | Baseline Accuracy | Agent Accuracy | Baseline Macro F1 | Agent Macro F1 |
+|---|---:|---:|---:|---:|
+| Qwen3 4B | 72% | 42% | 0.6783 | 0.5143 |
+| Qwen3.5 4B | 74% | **74%** | 0.7070 | **0.7200** |
+| Nemotron 3 Nano 4B | **78%** | 68% | **0.7563** | 0.6706 |
+| Gemma 4 E4B | 68% | 62% | 0.6859 | 0.6184 |
+
+Nemotron achieved the highest overall accuracy within the baseline architecture, while Qwen3.5 achieved the strongest agent performance.
+
+### Qwen3.5 Baseline vs. Agent
+
+| Metric | Baseline | Agent |
+|---|---:|---:|
+| Verdict Accuracy | 74% | 74% |
+| Macro F1 | 0.7070 | **0.7200** |
+| Retrieval Hit@1 | 62% | 62% |
+| Retrieval Hit@5 | 98% | 98% |
+| Cited Gold Clause Rate | 82% | 82% |
+| Schema Valid Rate | 100% | 100% |
+| Citation Groundedness | 100% | 100% |
+| Gap Precision | 68.75% | **75%** |
+| Gap Recall | 78.57% | **85.71%** |
+| Noncompliance Precision | **91.30%** | 85.19% |
+| Noncompliance Recall | 75% | **82.14%** |
+| Incorrect Meets Predictions | 7 | **5** |
+| Completed Audits | 50/50 | 50/50 |
+| Benchmark Runtime | **179 s** | 445 s |
+
+The Qwen3.5 agent maintained the same overall accuracy while improving gap detection, increasing noncompliance recall, and reducing incorrect approvals from seven to five. These gains came with lower noncompliance precision and approximately 2.5 times the baseline execution time.
+
+The results demonstrate that agentic architectures do not inherently outperform conventional RAG and introduce trade-offs between performance, reliability, and computational overhead.
+
+**Evaluation artifacts:** [October Baseline](results/october/) | [December Model Comparison](results/runs/model-comparison-20261205/) | [Benchmark Summary](results/runs/model-comparison-20261205/summary.csv)
+
+## Discussion and Reflection
+
+### What Worked
+
+- **Corpus repair:** Restoring missing regulatory text improved the completeness of information available during assessment.
+- **Prompt engineering:** The revised obligation-first prompt was part of the iterative development process that improved classification performance relative to early experiments.
+- **Source-grounded outputs:** All 372 accepted assessments across eight final configurations contained evidence matching the retrieved regulatory source.
+- **Modular architecture:** Shared retrieval, assessment, and evaluation components enabled direct comparisons between the baseline and agent.
+
+### Challenges and Error Analysis
+
+Qualitative analysis of 400 saved audit records, supplemented by AI-assisted review of selected cases, revealed several recurring failure patterns:
+
+- Approving requirements that satisfy only part of a compound obligation.
+- Incorrectly interpreting explanatory notes as mandatory requirements.
+- Selecting a related but less appropriate regulatory clause.
+- Failing to complete required agent operations or exceeding execution limits.
+
+Three of the four evaluated models achieved lower verdict accuracy under agent orchestration. Qwen3 produced 23 invalid agent audits, demonstrating that tool-calling reliability is an important dependency of agent performance.
+
+These findings suggest that improving regulatory reasoning and workflow reliability may provide greater benefits than increasing retrieval accuracy alone.
+
+See the [qualitative error analysis report](results/qualitative_model_comparison/report.md).
+
+### Limitations
+
+The benchmark was reused throughout development and is not an independent held-out test set. Additionally, the system evaluates individual requirement-clause relationships rather than comprehensive regulatory compliance.
+
+Valid citations establish source provenance but do not guarantee correct reasoning or applicability. Further evaluation on unseen requirements and independent domain-expert review are necessary before deployment in safety-critical environments.
+
+## Repository Structure
+
+```text
+Aerospace-1D-compliance-copilot/
+├── src/                 # RAG and agent implementation
+├── data/                # NASA corpus and benchmark datasets
+├── notebooks/           # Exploration and evaluation notebooks
+├── scripts/             # Setup, indexing, and benchmarking
+├── experiments/         # Model comparison configurations
+├── results/             # Benchmark results and error analysis
+├── docs/                # Technical documentation
+├── tests/               # Automated tests
+├── colab/               # Preserved October baseline
+├── .env.example         # Environment configuration
+├── requirements.txt     # Python dependencies
+└── README.md
+```
+
+### Code Highlights
+
+| File | Purpose |
+|---|---|
+| [`src/preprocessing.py`](src/preprocessing.py) | Loads NASA records and constructs retrievable documents. |
+| [`src/vector_store.py`](src/vector_store.py) | Manages ChromaDB storage and retrieval. |
+| [`src/rag.py`](src/rag.py) | Implements retrieval, assessment, and citation validation. |
+| [`src/prompts.py`](src/prompts.py) | Defines compliance assessment prompts. |
+| [`src/schemas.py`](src/schemas.py) | Defines structured outputs and validation rules. |
+| [`src/agent.py`](src/agent.py) | Implements agent orchestration, tools, and audit sessions. |
+| [`src/evaluation.py`](src/evaluation.py) | Calculates retrieval and classification metrics. |
+| [`src/reporting.py`](src/reporting.py) | Generates structured audit and evaluation reports. |
+| [`src/error_analysis.py`](src/error_analysis.py) | Analyzes saved predictions and failure patterns. |
+| [`src/cache.py`](src/cache.py) and [`src/api_layer.py`](src/api_layer.py) | Provide caching and API execution utilities. |
+
+The [notebooks directory](notebooks/) contains interactive walkthroughs for preprocessing, vector indexing, retrieval, baseline evaluation, and agent evaluation.
+
+## Setup and Installation
+
+### Prerequisites
+
+- Python 3.10+
+- Git
+- Ollama (the setup script installs it if missing)
+- Debian/Ubuntu-based Linux or Windows Subsystem for Linux (WSL) for the provided setup script
+- Permission to install missing system dependencies
+
+### 1. Clone and Configure
 
 ```bash
+git clone https://github.com/Break-Through-Tech/Aerospace-1D-compliance-copilot.git
+cd Aerospace-1D-compliance-copilot
+
 bash scripts/setup.sh
 source .venv/bin/activate
 test -f .env || cp .env.example .env
 ```
 
-The script creates `.venv` if needed, installs the project dependencies, and
-installs `zstd` and Ollama when missing. System installation steps require the
-appropriate permissions. Activating the environment applies to your current shell;
-the script cannot activate it in the parent shell.
+The setup script creates a virtual environment, installs Python dependencies, and installs Ollama and system prerequisites if missing. If `zstd` is not already installed, install it with the appropriate system privileges before running the script.
 
-Review `.env` before proceeding. The example uses `http://localhost:11434`,
-`qwen3.5:4b`, `nomic-embed-text`, collection `nasa_requirements`, and database
-directory `chroma_db` relative to the repository root. Existing shell environment
-variables take precedence over `.env`. Start `ollama serve` in another terminal
-if it is not already running, then install the
-configured models. These commands match the example; substitute your model names
-if your configuration differs:
+Review `.env` to configure the generation model, embedding model, and vector database. The default configuration uses `qwen3.5:4b` and `nomic-embed-text`.
+
+### 2. Start Ollama and Download Models
+
+Start the Ollama server in a separate terminal if it is not already running:
+
+```bash
+ollama serve
+```
+
+Download the required models:
 
 ```bash
 ollama pull nomic-embed-text
 ollama pull qwen3.5:4b
 ```
 
-For a first build, when the configured collection is absent or empty:
+### 3. Build the Vector Index
 
 ```bash
 python -m scripts.build_index
 ```
 
-For an existing collection, use the [verification snippet](docs/nasa-corpus-repair.md#verify-an-existing-collection-without-rebuilding)
-instead of rebuilding. Only replace a collection when verification or an intended
-source or embedding-model change establishes that replacement is needed; see the
-[rebuild procedure](docs/nasa-corpus-repair.md#build-or-replace-the-configured-collection).
-Without `--rebuild`, a populated collection is rejected. Rebuilding is destructive
-and non-atomic; stop readers until verification succeeds.
+For an existing index, follow the [index verification instructions](docs/nasa-corpus-repair.md) before rebuilding.
 
-Once the collection is verified, run the baseline benchmark:
+### 4. Run the Benchmark
+
+Run a quick evaluation of both architectures:
 
 ```bash
-python -m scripts.benchmark
-python -m scripts.benchmark --limit 5
-```
-
-The benchmark defaults to `--pipeline baseline` and uses `GENERATION_MODEL`
-from the shell or `.env`. Pass `--model` to try a different installed model for
-one run:
-
-```bash
-python -m scripts.benchmark --model qwen3:4b --out results/runs/baseline-qwen3
-python -m scripts.benchmark --model qwen3.5:4b --out results/runs/baseline-qwen35
-```
-
-The benchmark requests thinking off by default. Use `--thinking` to enable it
-on supported models or `--no-thinking` to request it off. Baseline generation
-defaults to 600 tokens.
-`--max-tokens` sets Ollama's `num_predict` limit for each generation call,
-including any thinking. Temperature defaults to 0. The benchmark checks the model's
-reported capabilities in Ollama at startup, including when resuming from cache.
-The `qwen3:4b` compatibility exception allows `think: false` requests when
-Ollama reports that the model only supports thinking on. The benchmark logs a
-warning because Qwen3 can still emit reasoning in the response.
-
-Set `AUDIT_MAX_TOKENS` to change the default for baseline runs and internal agent
-assessments. Set `AGENT_MAX_TOKENS` to change the default for agent orchestration.
-Both settings must be positive integers. The benchmark uses explicit token flags
-first, then shell environment values, then `.env` values, then the built-in defaults.
-`GENERATION_TEMPERATURE` sets the temperature for baseline generation, agent
-orchestration, and internal assessments. It must be finite and nonnegative.
-
-See the [NASA corpus repair](docs/nasa-corpus-repair.md) for source provenance,
-recovery, and audit limits, and [WSL/Ollama troubleshooting](docs/nasa-corpus-repair.md#wslollama-memory-troubleshooting)
-for the memory issue observed during evaluation. Audits use the configured generation
-model and retry invalid responses once with fixed feedback, preserving the original
-source without appending failed answers or error dumps. Ollama manages context
-length; the application does not independently detect silent context truncation.
-
-Index building and evaluation require Ollama; evaluation uses the existing Chroma
-index. Omit `--limit` for the full benchmark. The canonical implementation is
-independent of the October package. To save completed audits and resume a later run:
-
-```bash
-python -m scripts.benchmark --cache results/audit_cache.jsonl
-```
-
-The optional JSONL cache reuses only successful, grounded audits with compatible
-requirement text, model settings, prompts, validation, and index contents. Each
-success is saved immediately; failed requirements are retried next time. A summary
-reports reused and newly audited records. Without `--cache`, every requirement is
-audited normally. Use one writer per cache file and keep the index fixed during a
-batch. Use fixed model versions: replacing a model under the same Ollama tag is
-not detected. Cache checking reads the stored index once per batch, including its
-vectors; it does not rebuild the index.
-
-Use a dedicated `.jsonl` file for the cache. Cache loading may repair an interrupted
-final write, so do not point it at an unrelated file. Cache destinations under
-`results/october/` and `data/` are rejected, including symlink aliases.
-
-To save an evaluation report, add `--out` with a run directory:
-
-```bash
-python -m scripts.benchmark --out results/runs/first-run
-python -m scripts.benchmark --cache results/audit_cache.jsonl --out results/runs/cached-run
-```
-
-Each directory contains complete canonical records (`audit_records.json`), benchmark
-rows with predictions and audit details (`predictions.csv`), the unchanged evaluator
-metrics (`metrics.json`), a human-row/model-column matrix including `INVALID`
-(`confusion_matrix.csv`), a readable `report.md`, and the effective benchmark
-settings (`config.json`). The configuration records the model, pipeline,
-generation settings, retrieval settings, and dataset. Failed audits remain in the
-records and CSV with their errors and an `INVALID` prediction. List fields in the
-CSV use JSON, alongside the evaluator's existing comma-separated `retrieved` column.
-
-Reporting reuses evaluation scores and ID alignment; it does not run another audit
-or change caching. Citation groundedness measures clause-ID membership, not evidence
-quality or overall compliance. The report distinguishes accepted-verdict and
-all-record denominators. Without `--out`, evaluation keeps its terminal-only output.
-Existing artifact files are never overwritten: choose a new run name for each report,
-including a resumed cached evaluation. Destinations under `results/october/` and
-`data/` are protected, and report files cannot collide with the cache path.
-
-### Benchmark grid search
-
-Use a YAML preset to run every combination of the values under `parameters`.
-Each variable parameter takes a nonempty list. Put settings shared by every run
-under `fixed` as single values. Omitted settings use the benchmark CLI defaults.
-The included `experiments/model_comparison.yaml` pairs four models with both
-pipelines for eight runs over the full dataset. All runs use `k: 5`, request
-thinking off, and use each pipeline's default token limits. The saved comparison
-is in [summary.csv](results/runs/model-comparison-20261205/summary.csv).
-
-```bash
-python -m scripts.benchmark_sweep \
-    --config experiments/model_comparison.yaml \
-    --out results/model_comparison \
-    --dry-run
-
-python -m scripts.benchmark_sweep \
-    --config experiments/model_comparison.yaml \
-    --out results/model_comparison
-```
-
-Add `--pull-missing` to download any missing models on the server configured by
-`OLLAMA_HOST`. The sweep checks each required generation model and the configured
-embedding model before creating results or launching any benchmarks. Without
-`--pull-missing`, it reports missing models and exits. A failed download also
-stops the sweep before benchmarking.
-
-From the repository root, choose a new output directory for each sweep.
-`--dry-run` prints the resolved settings and destination for each combination
-without creating files or contacting Ollama, even with `--pull-missing`. Use the
-benchmark option names without the leading `--` in YAML, such as `max_tokens`
-or `max-tokens`. Options
-must use their YAML types, for example `thinking: false` and `limit: 5`.
-Every combination must satisfy the benchmark's pipeline rules. For example,
-`audit_max_tokens` requires `pipeline: agent`. If you enable the baseline
-JSONL `cache`, use a path outside the sweep output and separate from the preset.
-Runs that explicitly use the same cache path can reuse compatible audits.
-
-Execution saves the original preset as `sweep_config.yaml` and runs the
-benchmark sequentially. Each `run_001/`, `run_002/`, and subsequent directory
-holds the benchmark's evaluation artifacts and a `benchmark.log` with its
-terminal output. `summary.csv` has one row per attempted run with resolved
-settings, wall-clock duration, status, exit code, and evaluation metrics when
-available. The `hit_at_k` column uses that row's `k`, and `metrics_json` keeps
-the complete metrics object. A failed benchmark or missing result is recorded
-and the sweep continues. The sweep exits with status 1 if any run failed.
-Ollama, installed models, and the configured Chroma index are required for
-execution. The benchmark checks model capabilities at the start of each run.
-
-## Compliance agent
-
-`src/agent.py` uses LangChain `create_agent` with `retrieve_clause`,
-`check_requirement`, and `log_gap`. The selected model handles both orchestration
-and internal assessments. By default, orchestration uses a 2,048-token generation
-limit and internal assessments use 600 tokens. Both roles request thinking off
-by default, and internal assessments always request it off.
-
-The model returns a clause ID, rationale, missing elements, and verdict. Python
-requires the ID to identify one retrieved clause and fills `evidence` with that
-clause's complete original requirement text. Canonical RAG uses the same audit
-path. The original requirement and stored clauses remain under Python control;
-final model prose cannot replace the validated result.
-
-Each requirement has a fresh session. Tools execute sequentially because they
-share that session's working data. Strict arguments, verdict/citation validation,
-call limits, and required gap logging reject invalid or incomplete runs. See the
-[tool contracts and execution walkthrough](docs/agent.md).
-
-```bash
+python -m scripts.benchmark --pipeline baseline --limit 5
 python -m scripts.benchmark --pipeline agent --limit 5
-python -m scripts.benchmark --pipeline agent --model qwen3.5:4b \
-    --thinking --max-tokens 4096 --audit-max-tokens 1024 --out results/runs/agent-run
 ```
 
-[Notebook 05](notebooks/05_agent_evaluation_benchmark.ipynb) runs the same agent
-with configurable limits and optional LangChain debug output. It starts with five
-requirements; set `limit=None` for the full benchmark. Model inputs include only
-requirement IDs/text, not benchmark labels or expected answers. Failed audits count
-as `INVALID`; reports preserve errors and finding IDs. The agent accepts `--k`
-from 1 through `MAX_RETRIEVAL_K` (default 10). When `--k` is omitted, the agent
-retrieves up to five clauses, bounded by that cap. Baseline runs support
-`--cache` and `--request-cache`.
-
-The source-evidence experiment selected for integration completed **50/50 audits
-with zero tool errors**, matching **37/50 verdicts (74%)**. Five requirements were
-incorrectly labeled Meets. These are development-benchmark results, not proof of
-reliable compliance judgments; see [the measured results and limitations](docs/agent.md#measured-source-evidence-experiment).
-
-## Recorded canonical RAG benchmark
-
-These figures describe the earlier model-written-evidence RAG configuration,
-not a rerun of the current defaults. The November 7, 2026 evaluation used `qwen3:4b`, `nomic-embed-text`, top-k 5,
-the corrected 130-clause NASA corpus, and all 50 benchmark requirements without
-cached predictions. The directional prompt and rationale-first verdict schema
-achieved the following results, compared with 36% accuracy for the prior baseline:
-
-| Metric | Value |
-| --- | --- |
-| Verdict accuracy | 74% (37/50) |
-| Macro F1 | 0.7005 |
-| Retrieval Hit@1 | 62% |
-| Retrieval Hit@5 | 98% |
-| Meets recall | 90.91% |
-| Partial recall | 35.71% |
-| Gap recall | 85.71% |
-| Accepted verdicts | 49/50 |
-| Invalid audits | 1 |
-
-Five `Meets` predictions were incorrect against the benchmark: requirements
-5, 9, 13, 16, and 23. These are five of 25 approvals (20%). The model still
-struggles with partially satisfied obligations and selecting the intended NASA
-clause. Accepted verdicts pass schema, citation, and evidence checks; those checks
-do not establish that the compliance judgment is correct.
-
-Each verdict evaluates one model-selected clause. `Meets` means the model judges
-that clause's obligations satisfied; it does not establish coverage of every
-applicable NASA clause or overall project compliance. The benchmark uses an intended
-clause, so a different selection can answer a narrower question. For example,
-measuring coverage during tests may address clause 4.5.10 while omitting the
-tracking, recording, and reporting required by clause 4.5.9.
-
-The 50 requirements have been reused during development, so these results do not
-demonstrate generalization; independently reviewed, unseen requirements are needed.
-This is an experimental compliance assistant, not a validated automated compliance
-authority. Full-run outputs remain local, ignored artifacts under `results/runs/`.
-
-## Preserved October baseline
-
-See [colab/README.md](colab/README.md) for local and Colab instructions. This
-baseline uses FAISS/NumPy retrieval and retains its original prompts, model
-defaults, judges, verdict validation, evaluation, and reports. The module extraction
-added checks for empty/malformed inputs and invalid numeric arguments, and limits
-cache persistence and reuse to grounded verdicts. These safeguards preserve the
-valid-input algorithms; the relocation was not entirely mechanical. Its lean
-dependency file remains at `requirements-october.txt`; `requirements.txt` serves the canonical
-workflow. Installing `python -m pip install -e '.[october]'` includes both workflows
-and provides the October `compliance-rag` console command. Optional October extras
-are `sbert`, `claude`, `gemini`, and `faiss`.
-
-The published October Ollama v2 run has 50 benchmark rows and top-k 5. See its
-[report](results/october/report.md), [metrics](results/october/metrics.json), and
-[provenance](results/october/README.md).
-
-## Request cache
-
-`src/api_layer.py` adds an opt-in, in-memory request cache around the teammate's
-rate limiting and retry wrapper. Repeated requests reuse completed results and
-bypass the provider and rate limiter. Run the offline demo with no dependencies:
+Run the full 50-requirement benchmark and save results:
 
 ```bash
-python3 -m scripts.demo_request_cache
+python -m scripts.benchmark \
+    --pipeline baseline \
+    --out results/runs/baseline-demo
+
+python -m scripts.benchmark \
+    --pipeline agent \
+    --out results/runs/agent-demo
 ```
 
-See [request cache usage](docs/request-cache.md) for setup, expiration, concurrency,
-statistics and tests. Enable it in either pipeline CLI with `--request-cache`;
-the existing persistent `--cache` option can be used alongside it.
+Saved artifacts include structured JSON audit records, CSV predictions, performance metrics, confusion matrices, Markdown reports, and experiment configurations.
 
-## Tests
+### 5. Audit an Individual Requirement
+
+```python
+from src.agent import run_agent
+from src.vector_store import load_vector_store
+
+result = run_agent(
+    "example-1",
+    "The project shall document software requirements "
+    "without formal approval.",
+    load_vector_store(),
+)
+
+if result.error:
+    print(result.error)
+else:
+    print(result.verdict.model_dump_json(indent=2))
+```
+
+### 6. Reproduce the Model Comparison
+
+```bash
+python -m scripts.benchmark_sweep \
+    --config experiments/model_comparison.yaml \
+    --out results/model-comparison-demo \
+    --pull-missing
+```
+
+### 7. Run Automated Tests
 
 ```bash
 python -m pytest -q
 ```
 
-See [agent verification](docs/agent.md#verify-offline) for dependency setup,
-tool validation, source-evidence checks, and the limits of offline tests.
+Use new output directories for subsequent benchmark runs to avoid overwriting existing results.
 
-Project context: [challenge overview](Challenge-Project-Overview.md),
-[getting started](Getting-Started-for-Fellows.md), and [data documentation](data/README.md).
+### Additional Documentation
+
+- [Agent architecture and configuration](docs/agent.md)
+- [NASA corpus repair and index verification](docs/nasa-corpus-repair.md)
+- [Request caching](docs/request-cache.md)
+- [Qualitative error analysis](docs/error-analysis.md)
+- [Original October Colab implementation](colab/README.md)
+
+## Next Steps
+
+- **Independent evaluation:** Expand the benchmark with unseen requirements and additional domain-expert annotations.
+- **Obligation-level reasoning:** Evaluate individual obligations within compound clauses before assigning an overall verdict.
+- **Improved retrieval:** Explore hybrid search, reranking, and multi-clause compliance assessment.
+- **Agent reliability:** Improve tool execution, failure tracing, and generation efficiency.
+- **Broader applicability:** Integrate an interactive review interface and extend the architecture to additional engineering standards.
+
+## License
+
+An explicit open-source license has not yet been specified for this repository. NASA source materials remain subject to their respective usage policies.
+
+## Acknowledgments
+
+We thank Break Through Tech AI Studio and our challenge advisor, Beth Parnell, for their guidance and support throughout the project. We also acknowledge NASA for making its software engineering standards publicly accessible.
